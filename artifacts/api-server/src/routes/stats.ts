@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
-import { sessionsTable, sparringTable, competitionsTable, focusTable } from "@workspace/db/schema";
-import { eq, gte, lte, and, sql, sum } from "drizzle-orm";
+import { sessionsTable, sparringTable, competitionsTable, focusTable, oneOnOneTable, settingsTable } from "@workspace/db/schema";
+import { eq, gte, sql, sum } from "drizzle-orm";
 
 const router: IRouter = Router();
 
@@ -10,13 +10,10 @@ router.get("/stats", async (_req, res) => {
     const now = new Date();
     const year = now.getFullYear();
     const month = now.getMonth() + 1;
-
     const startOfYear = `${year}-01-01`;
     const startOfMonth = `${year}-${String(month).padStart(2, "0")}-01`;
-
-    const dayOfWeek = now.getDay();
     const startOfWeek = new Date(now);
-    startOfWeek.setDate(now.getDate() - dayOfWeek);
+    startOfWeek.setDate(now.getDate() - now.getDay());
     const weekStr = startOfWeek.toISOString().split("T")[0];
 
     const [totalSessionsResult] = await db.select({ count: sql<number>`count(*)` }).from(sessionsTable);
@@ -36,6 +33,19 @@ router.get("/stats", async (_req, res) => {
 
     const [focusResult] = await db.select({ count: sql<number>`count(*)` }).from(focusTable);
 
+    // Mat time: sum of all session durations + sparring time
+    const [sessionMatTime] = await db.select({ total: sum(sessionsTable.durationMinutes) }).from(sessionsTable);
+    const [sparringMatTime] = await db.select({ total: sql<number>`sum(${sparringTable.rounds} * ${sparringTable.roundDurationSeconds} / 60)` }).from(sparringTable);
+    const [oneOnOneResult] = await db.select({ count: sql<number>`count(*)` }).from(oneOnOneTable);
+    const [oneOnOneMatTime] = await db.select({ total: sum(oneOnOneTable.durationMinutes) }).from(oneOnOneTable);
+
+    const totalMinutes = (Number(sessionMatTime.total) || 0) + (Number(sparringMatTime.total) || 0) + (Number(oneOnOneMatTime.total) || 0);
+    const totalMatTimeHours = Math.round((totalMinutes / 60) * 10) / 10;
+
+    // Get user settings for weekly target
+    const settingsRows = await db.select().from(settingsTable);
+    const weeklyTarget = settingsRows.length > 0 ? settingsRows[0].weeklySessionsTarget : 3;
+
     res.json({
       totalSessions: Number(totalSessionsResult.count) || 0,
       sessionsThisWeek: Number(weekResult.count) || 0,
@@ -50,6 +60,9 @@ router.get("/stats", async (_req, res) => {
       totalWins: Number(winsResult.total) || 0,
       totalLosses: Number(lossesResult.total) || 0,
       totalFocusSessions: Number(focusResult.count) || 0,
+      totalMatTimeHours,
+      oneOnOneCount: Number(oneOnOneResult.count) || 0,
+      weeklySessionsTarget: weeklyTarget,
     });
   } catch (e) {
     console.error(e);

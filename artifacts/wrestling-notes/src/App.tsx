@@ -8,6 +8,7 @@ import Techniques from "@/pages/Techniques";
 import CalendarView from "@/pages/CalendarView";
 import Focus from "@/pages/Focus";
 import Competitions from "@/pages/Competitions";
+import OneOnOne from "@/pages/OneOnOne";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -30,6 +31,7 @@ function Router() {
         <Route path="/calendar" component={CalendarView} />
         <Route path="/focus" component={Focus} />
         <Route path="/competitions" component={Competitions} />
+        <Route path="/one-on-one" component={OneOnOne} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

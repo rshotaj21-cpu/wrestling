@@ -14,9 +14,6 @@ export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
 
-/**
- * @summary Get all training sessions
- */
 export const GetSessionsQueryParams = zod.object({
   month: zod.coerce.number().optional(),
   year: zod.coerce.number().optional(),
@@ -43,9 +40,6 @@ export const GetSessionsResponseItem = zod.object({
 });
 export const GetSessionsResponse = zod.array(GetSessionsResponseItem);
 
-/**
- * @summary Create a training session
- */
 export const createSessionBodyRatingMax = 5;
 
 export const CreateSessionBody = zod.object({
@@ -64,9 +58,6 @@ export const CreateSessionBody = zod.object({
   ]),
 });
 
-/**
- * @summary Get a session by ID
- */
 export const GetSessionParams = zod.object({
   id: zod.coerce.number(),
 });
@@ -91,9 +82,6 @@ export const GetSessionResponse = zod.object({
   createdAt: zod.date(),
 });
 
-/**
- * @summary Update a session
- */
 export const UpdateSessionParams = zod.object({
   id: zod.coerce.number(),
 });
@@ -136,16 +124,10 @@ export const UpdateSessionResponse = zod.object({
   createdAt: zod.date(),
 });
 
-/**
- * @summary Delete a session
- */
 export const DeleteSessionParams = zod.object({
   id: zod.coerce.number(),
 });
 
-/**
- * @summary Get all sparring sessions
- */
 export const getSparringSessionsResponseEnduranceRatingMax = 5;
 
 export const getSparringSessionsResponseRoundsRatingMax = 5;
@@ -173,9 +155,6 @@ export const GetSparringSessionsResponse = zod.array(
   GetSparringSessionsResponseItem,
 );
 
-/**
- * @summary Create a sparring session
- */
 export const createSparringSessionBodyEnduranceRatingMax = 5;
 
 export const createSparringSessionBodyRoundsRatingMax = 5;
@@ -198,9 +177,6 @@ export const CreateSparringSessionBody = zod.object({
   notes: zod.string().nullish(),
 });
 
-/**
- * @summary Get a sparring session by ID
- */
 export const GetSparringSessionParams = zod.object({
   id: zod.coerce.number(),
 });
@@ -229,9 +205,6 @@ export const GetSparringSessionResponse = zod.object({
   createdAt: zod.date(),
 });
 
-/**
- * @summary Update a sparring session
- */
 export const UpdateSparringSessionParams = zod.object({
   id: zod.coerce.number(),
 });
@@ -282,18 +255,9 @@ export const UpdateSparringSessionResponse = zod.object({
   createdAt: zod.date(),
 });
 
-/**
- * @summary Delete a sparring session
- */
 export const DeleteSparringSessionParams = zod.object({
   id: zod.coerce.number(),
 });
-
-/**
- * @summary Get all techniques
- */
-export const getTechniquesResponseSuccessRateMin = 0;
-export const getTechniquesResponseSuccessRateMax = 100;
 
 export const GetTechniquesResponseItem = zod.object({
   id: zod.number(),
@@ -309,22 +273,12 @@ export const GetTechniquesResponseItem = zod.object({
     "counter",
   ]),
   repsInSparring: zod.number().nullish(),
-  successRate: zod
-    .number()
-    .min(getTechniquesResponseSuccessRateMin)
-    .max(getTechniquesResponseSuccessRateMax)
-    .nullish(),
+  successRate: zod.number().nullish(),
   notes: zod.string().nullish(),
   date: zod.date(),
   createdAt: zod.date(),
 });
 export const GetTechniquesResponse = zod.array(GetTechniquesResponseItem);
-
-/**
- * @summary Create a technique
- */
-export const createTechniqueBodySuccessRateMin = 0;
-export const createTechniqueBodySuccessRateMax = 100;
 
 export const CreateTechniqueBody = zod.object({
   sessionId: zod.number().nullish(),
@@ -339,24 +293,14 @@ export const CreateTechniqueBody = zod.object({
     "counter",
   ]),
   repsInSparring: zod.number().nullish(),
-  successRate: zod
-    .number()
-    .min(createTechniqueBodySuccessRateMin)
-    .max(createTechniqueBodySuccessRateMax)
-    .nullish(),
+  successRate: zod.number().nullish(),
   notes: zod.string().nullish(),
   date: zod.date(),
 });
 
-/**
- * @summary Update a technique
- */
 export const UpdateTechniqueParams = zod.object({
   id: zod.coerce.number(),
 });
-
-export const updateTechniqueBodySuccessRateMin = 0;
-export const updateTechniqueBodySuccessRateMax = 100;
 
 export const UpdateTechniqueBody = zod.object({
   sessionId: zod.number().nullish(),
@@ -371,17 +315,10 @@ export const UpdateTechniqueBody = zod.object({
     "counter",
   ]),
   repsInSparring: zod.number().nullish(),
-  successRate: zod
-    .number()
-    .min(updateTechniqueBodySuccessRateMin)
-    .max(updateTechniqueBodySuccessRateMax)
-    .nullish(),
+  successRate: zod.number().nullish(),
   notes: zod.string().nullish(),
   date: zod.date(),
 });
-
-export const updateTechniqueResponseSuccessRateMin = 0;
-export const updateTechniqueResponseSuccessRateMax = 100;
 
 export const UpdateTechniqueResponse = zod.object({
   id: zod.number(),
@@ -397,26 +334,16 @@ export const UpdateTechniqueResponse = zod.object({
     "counter",
   ]),
   repsInSparring: zod.number().nullish(),
-  successRate: zod
-    .number()
-    .min(updateTechniqueResponseSuccessRateMin)
-    .max(updateTechniqueResponseSuccessRateMax)
-    .nullish(),
+  successRate: zod.number().nullish(),
   notes: zod.string().nullish(),
   date: zod.date(),
   createdAt: zod.date(),
 });
 
-/**
- * @summary Delete a technique
- */
 export const DeleteTechniqueParams = zod.object({
   id: zod.coerce.number(),
 });
 
-/**
- * @summary Get all competitions
- */
 export const GetCompetitionsResponseItem = zod.object({
   id: zod.number(),
   name: zod.string(),
@@ -428,15 +355,13 @@ export const GetCompetitionsResponseItem = zod.object({
   wins: zod.number().nullish(),
   losses: zod.number().nullish(),
   totalMatches: zod.number().nullish(),
+  placement: zod.string().nullish(),
   result: zod.string().nullish(),
   notes: zod.string().nullish(),
   createdAt: zod.date(),
 });
 export const GetCompetitionsResponse = zod.array(GetCompetitionsResponseItem);
 
-/**
- * @summary Create a competition
- */
 export const CreateCompetitionBody = zod.object({
   name: zod.string(),
   date: zod.date(),
@@ -447,13 +372,11 @@ export const CreateCompetitionBody = zod.object({
   wins: zod.number().nullish(),
   losses: zod.number().nullish(),
   totalMatches: zod.number().nullish(),
+  placement: zod.string().nullish(),
   result: zod.string().nullish(),
   notes: zod.string().nullish(),
 });
 
-/**
- * @summary Get competition by ID
- */
 export const GetCompetitionParams = zod.object({
   id: zod.coerce.number(),
 });
@@ -469,14 +392,12 @@ export const GetCompetitionResponse = zod.object({
   wins: zod.number().nullish(),
   losses: zod.number().nullish(),
   totalMatches: zod.number().nullish(),
+  placement: zod.string().nullish(),
   result: zod.string().nullish(),
   notes: zod.string().nullish(),
   createdAt: zod.date(),
 });
 
-/**
- * @summary Update a competition
- */
 export const UpdateCompetitionParams = zod.object({
   id: zod.coerce.number(),
 });
@@ -491,6 +412,7 @@ export const UpdateCompetitionBody = zod.object({
   wins: zod.number().nullish(),
   losses: zod.number().nullish(),
   totalMatches: zod.number().nullish(),
+  placement: zod.string().nullish(),
   result: zod.string().nullish(),
   notes: zod.string().nullish(),
 });
@@ -506,28 +428,27 @@ export const UpdateCompetitionResponse = zod.object({
   wins: zod.number().nullish(),
   losses: zod.number().nullish(),
   totalMatches: zod.number().nullish(),
+  placement: zod.string().nullish(),
   result: zod.string().nullish(),
   notes: zod.string().nullish(),
   createdAt: zod.date(),
 });
 
-/**
- * @summary Delete a competition
- */
 export const DeleteCompetitionParams = zod.object({
   id: zod.coerce.number(),
 });
 
-/**
- * @summary Get all focus sessions
- */
 export const GetFocusSessionsResponseItem = zod.object({
   id: zod.number(),
   techniqueName: zod.string(),
   targetReps: zod.number(),
   completedReps: zod.number(),
+  repGoal: zod.number().nullish(),
   durationMinutes: zod.number(),
+  focusPeriodDays: zod.number().nullish(),
   drillMethod: zod.string().nullish(),
+  gamePlanNotes: zod.string().nullish(),
+  focusReason: zod.string().nullish(),
   progress: zod.enum(["planned", "in_progress", "completed"]),
   notes: zod.string().nullish(),
   date: zod.date(),
@@ -535,23 +456,21 @@ export const GetFocusSessionsResponseItem = zod.object({
 });
 export const GetFocusSessionsResponse = zod.array(GetFocusSessionsResponseItem);
 
-/**
- * @summary Create a focus session
- */
 export const CreateFocusSessionBody = zod.object({
   techniqueName: zod.string(),
   targetReps: zod.number(),
   completedReps: zod.number(),
+  repGoal: zod.number().nullish(),
   durationMinutes: zod.number(),
+  focusPeriodDays: zod.number().nullish(),
   drillMethod: zod.string().nullish(),
+  gamePlanNotes: zod.string().nullish(),
+  focusReason: zod.string().nullish(),
   progress: zod.enum(["planned", "in_progress", "completed"]),
   notes: zod.string().nullish(),
   date: zod.date(),
 });
 
-/**
- * @summary Update a focus session
- */
 export const UpdateFocusSessionParams = zod.object({
   id: zod.coerce.number(),
 });
@@ -560,8 +479,12 @@ export const UpdateFocusSessionBody = zod.object({
   techniqueName: zod.string(),
   targetReps: zod.number(),
   completedReps: zod.number(),
+  repGoal: zod.number().nullish(),
   durationMinutes: zod.number(),
+  focusPeriodDays: zod.number().nullish(),
   drillMethod: zod.string().nullish(),
+  gamePlanNotes: zod.string().nullish(),
+  focusReason: zod.string().nullish(),
   progress: zod.enum(["planned", "in_progress", "completed"]),
   notes: zod.string().nullish(),
   date: zod.date(),
@@ -572,24 +495,85 @@ export const UpdateFocusSessionResponse = zod.object({
   techniqueName: zod.string(),
   targetReps: zod.number(),
   completedReps: zod.number(),
+  repGoal: zod.number().nullish(),
   durationMinutes: zod.number(),
+  focusPeriodDays: zod.number().nullish(),
   drillMethod: zod.string().nullish(),
+  gamePlanNotes: zod.string().nullish(),
+  focusReason: zod.string().nullish(),
   progress: zod.enum(["planned", "in_progress", "completed"]),
   notes: zod.string().nullish(),
   date: zod.date(),
   createdAt: zod.date(),
 });
 
-/**
- * @summary Delete a focus session
- */
 export const DeleteFocusSessionParams = zod.object({
   id: zod.coerce.number(),
 });
 
-/**
- * @summary Get training statistics
- */
+export const GetOneOnOneSessionsResponseItem = zod.object({
+  id: zod.number(),
+  date: zod.date(),
+  coachName: zod.string(),
+  durationMinutes: zod.number(),
+  whatLearned: zod.string().nullish(),
+  keyTechniques: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  createdAt: zod.date(),
+});
+export const GetOneOnOneSessionsResponse = zod.array(
+  GetOneOnOneSessionsResponseItem,
+);
+
+export const CreateOneOnOneSessionBody = zod.object({
+  date: zod.date(),
+  coachName: zod.string(),
+  durationMinutes: zod.number(),
+  whatLearned: zod.string().nullish(),
+  keyTechniques: zod.string().nullish(),
+  notes: zod.string().nullish(),
+});
+
+export const UpdateOneOnOneSessionParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateOneOnOneSessionBody = zod.object({
+  date: zod.date(),
+  coachName: zod.string(),
+  durationMinutes: zod.number(),
+  whatLearned: zod.string().nullish(),
+  keyTechniques: zod.string().nullish(),
+  notes: zod.string().nullish(),
+});
+
+export const UpdateOneOnOneSessionResponse = zod.object({
+  id: zod.number(),
+  date: zod.date(),
+  coachName: zod.string(),
+  durationMinutes: zod.number(),
+  whatLearned: zod.string().nullish(),
+  keyTechniques: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  createdAt: zod.date(),
+});
+
+export const DeleteOneOnOneSessionParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetSettingsResponse = zod.object({
+  weeklySessionsTarget: zod.number(),
+});
+
+export const UpdateSettingsBody = zod.object({
+  weeklySessionsTarget: zod.number(),
+});
+
+export const UpdateSettingsResponse = zod.object({
+  weeklySessionsTarget: zod.number(),
+});
+
 export const GetStatsResponse = zod.object({
   totalSessions: zod.number(),
   sessionsThisWeek: zod.number(),
@@ -604,4 +588,7 @@ export const GetStatsResponse = zod.object({
   totalWins: zod.number(),
   totalLosses: zod.number(),
   totalFocusSessions: zod.number(),
+  totalMatTimeHours: zod.number(),
+  oneOnOneCount: zod.number(),
+  weeklySessionsTarget: zod.number(),
 });

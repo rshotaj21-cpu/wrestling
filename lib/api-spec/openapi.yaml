@@ -5,20 +5,15 @@ info:
   description: Freestyle Wrestling Notes API
 servers:
   - url: /api
-    description: Base API path
 tags:
   - name: health
-    description: Health operations
   - name: sessions
-    description: Training session operations
   - name: sparring
-    description: Sparring session operations
   - name: techniques
-    description: Technique tracking operations
   - name: competitions
-    description: Competition tracking operations
   - name: focus
-    description: Focus/drill session operations
+  - name: oneOnOne
+  - name: settings
 paths:
   /healthz:
     get:
@@ -37,16 +32,13 @@ paths:
     get:
       operationId: getSessions
       tags: [sessions]
-      summary: Get all training sessions
       parameters:
         - name: month
           in: query
-          schema:
-            type: integer
+          schema: { type: integer }
         - name: year
           in: query
-          schema:
-            type: integer
+          schema: { type: integer }
       responses:
         "200":
           description: List of sessions
@@ -59,7 +51,6 @@ paths:
     post:
       operationId: createSession
       tags: [sessions]
-      summary: Create a training session
       requestBody:
         required: true
         content:
@@ -68,7 +59,7 @@ paths:
               $ref: "#/components/schemas/CreateSession"
       responses:
         "201":
-          description: Created session
+          description: Created
           content:
             application/json:
               schema:
@@ -78,13 +69,11 @@ paths:
     get:
       operationId: getSession
       tags: [sessions]
-      summary: Get a session by ID
       parameters:
         - name: id
           in: path
           required: true
-          schema:
-            type: integer
+          schema: { type: integer }
       responses:
         "200":
           description: Session
@@ -97,13 +86,11 @@ paths:
     put:
       operationId: updateSession
       tags: [sessions]
-      summary: Update a session
       parameters:
         - name: id
           in: path
           required: true
-          schema:
-            type: integer
+          schema: { type: integer }
       requestBody:
         required: true
         content:
@@ -112,7 +99,7 @@ paths:
               $ref: "#/components/schemas/CreateSession"
       responses:
         "200":
-          description: Updated session
+          description: Updated
           content:
             application/json:
               schema:
@@ -120,13 +107,11 @@ paths:
     delete:
       operationId: deleteSession
       tags: [sessions]
-      summary: Delete a session
       parameters:
         - name: id
           in: path
           required: true
-          schema:
-            type: integer
+          schema: { type: integer }
       responses:
         "204":
           description: Deleted
@@ -135,10 +120,9 @@ paths:
     get:
       operationId: getSparringSessions
       tags: [sparring]
-      summary: Get all sparring sessions
       responses:
         "200":
-          description: List of sparring sessions
+          description: List
           content:
             application/json:
               schema:
@@ -148,7 +132,6 @@ paths:
     post:
       operationId: createSparringSession
       tags: [sparring]
-      summary: Create a sparring session
       requestBody:
         required: true
         content:
@@ -157,7 +140,7 @@ paths:
               $ref: "#/components/schemas/CreateSparringSession"
       responses:
         "201":
-          description: Created sparring session
+          description: Created
           content:
             application/json:
               schema:
@@ -167,16 +150,14 @@ paths:
     get:
       operationId: getSparringSession
       tags: [sparring]
-      summary: Get a sparring session by ID
       parameters:
         - name: id
           in: path
           required: true
-          schema:
-            type: integer
+          schema: { type: integer }
       responses:
         "200":
-          description: Sparring session
+          description: SparringSession
           content:
             application/json:
               schema:
@@ -186,13 +167,11 @@ paths:
     put:
       operationId: updateSparringSession
       tags: [sparring]
-      summary: Update a sparring session
       parameters:
         - name: id
           in: path
           required: true
-          schema:
-            type: integer
+          schema: { type: integer }
       requestBody:
         required: true
         content:
@@ -209,13 +188,11 @@ paths:
     delete:
       operationId: deleteSparringSession
       tags: [sparring]
-      summary: Delete a sparring session
       parameters:
         - name: id
           in: path
           required: true
-          schema:
-            type: integer
+          schema: { type: integer }
       responses:
         "204":
           description: Deleted
@@ -224,10 +201,9 @@ paths:
     get:
       operationId: getTechniques
       tags: [techniques]
-      summary: Get all techniques
       responses:
         "200":
-          description: List of techniques
+          description: List
           content:
             application/json:
               schema:
@@ -237,7 +213,6 @@ paths:
     post:
       operationId: createTechnique
       tags: [techniques]
-      summary: Create a technique
       requestBody:
         required: true
         content:
@@ -246,7 +221,7 @@ paths:
               $ref: "#/components/schemas/CreateTechnique"
       responses:
         "201":
-          description: Created technique
+          description: Created
           content:
             application/json:
               schema:
@@ -256,13 +231,11 @@ paths:
     put:
       operationId: updateTechnique
       tags: [techniques]
-      summary: Update a technique
       parameters:
         - name: id
           in: path
           required: true
-          schema:
-            type: integer
+          schema: { type: integer }
       requestBody:
         required: true
         content:
@@ -271,7 +244,7 @@ paths:
               $ref: "#/components/schemas/CreateTechnique"
       responses:
         "200":
-          description: Updated technique
+          description: Updated
           content:
             application/json:
               schema:
@@ -279,13 +252,11 @@ paths:
     delete:
       operationId: deleteTechnique
       tags: [techniques]
-      summary: Delete a technique
       parameters:
         - name: id
           in: path
           required: true
-          schema:
-            type: integer
+          schema: { type: integer }
       responses:
         "204":
           description: Deleted
@@ -294,10 +265,9 @@ paths:
     get:
       operationId: getCompetitions
       tags: [competitions]
-      summary: Get all competitions
       responses:
         "200":
-          description: List of competitions
+          description: List
           content:
             application/json:
               schema:
@@ -307,7 +277,6 @@ paths:
     post:
       operationId: createCompetition
       tags: [competitions]
-      summary: Create a competition
       requestBody:
         required: true
         content:
@@ -316,7 +285,7 @@ paths:
               $ref: "#/components/schemas/CreateCompetition"
       responses:
         "201":
-          description: Created competition
+          description: Created
           content:
             application/json:
               schema:
@@ -326,13 +295,11 @@ paths:
     get:
       operationId: getCompetition
       tags: [competitions]
-      summary: Get competition by ID
       parameters:
         - name: id
           in: path
           required: true
-          schema:
-            type: integer
+          schema: { type: integer }
       responses:
         "200":
           description: Competition
@@ -345,13 +312,11 @@ paths:
     put:
       operationId: updateCompetition
       tags: [competitions]
-      summary: Update a competition
       parameters:
         - name: id
           in: path
           required: true
-          schema:
-            type: integer
+          schema: { type: integer }
       requestBody:
         required: true
         content:
@@ -360,7 +325,7 @@ paths:
               $ref: "#/components/schemas/CreateCompetition"
       responses:
         "200":
-          description: Updated competition
+          description: Updated
           content:
             application/json:
               schema:
@@ -368,13 +333,11 @@ paths:
     delete:
       operationId: deleteCompetition
       tags: [competitions]
-      summary: Delete a competition
       parameters:
         - name: id
           in: path
           required: true
-          schema:
-            type: integer
+          schema: { type: integer }
       responses:
         "204":
           description: Deleted
@@ -383,10 +346,9 @@ paths:
     get:
       operationId: getFocusSessions
       tags: [focus]
-      summary: Get all focus sessions
       responses:
         "200":
-          description: List of focus sessions
+          description: List
           content:
             application/json:
               schema:
@@ -396,7 +358,6 @@ paths:
     post:
       operationId: createFocusSession
       tags: [focus]
-      summary: Create a focus session
       requestBody:
         required: true
         content:
@@ -405,7 +366,7 @@ paths:
               $ref: "#/components/schemas/CreateFocusSession"
       responses:
         "201":
-          description: Created focus session
+          description: Created
           content:
             application/json:
               schema:
@@ -415,13 +376,11 @@ paths:
     put:
       operationId: updateFocusSession
       tags: [focus]
-      summary: Update a focus session
       parameters:
         - name: id
           in: path
           required: true
-          schema:
-            type: integer
+          schema: { type: integer }
       requestBody:
         required: true
         content:
@@ -430,7 +389,7 @@ paths:
               $ref: "#/components/schemas/CreateFocusSession"
       responses:
         "200":
-          description: Updated focus session
+          description: Updated
           content:
             application/json:
               schema:
@@ -438,22 +397,111 @@ paths:
     delete:
       operationId: deleteFocusSession
       tags: [focus]
-      summary: Delete a focus session
       parameters:
         - name: id
           in: path
           required: true
-          schema:
-            type: integer
+          schema: { type: integer }
       responses:
         "204":
           description: Deleted
+
+  /one-on-one:
+    get:
+      operationId: getOneOnOneSessions
+      tags: [oneOnOne]
+      responses:
+        "200":
+          description: List
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OneOnOneSession"
+    post:
+      operationId: createOneOnOneSession
+      tags: [oneOnOne]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOneOnOneSession"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OneOnOneSession"
+
+  /one-on-one/{id}:
+    put:
+      operationId: updateOneOnOneSession
+      tags: [oneOnOne]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOneOnOneSession"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OneOnOneSession"
+    delete:
+      operationId: deleteOneOnOneSession
+      tags: [oneOnOne]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [settings]
+      responses:
+        "200":
+          description: Settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserSettings"
+    put:
+      operationId: updateSettings
+      tags: [settings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserSettings"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserSettings"
 
   /stats:
     get:
       operationId: getStats
       tags: [sessions]
-      summary: Get training statistics
       responses:
         "200":
           description: Statistics
@@ -620,8 +668,6 @@ components:
         successRate:
           type: integer
           nullable: true
-          minimum: 0
-          maximum: 100
         notes:
           type: string
           nullable: true
@@ -650,8 +696,6 @@ components:
         successRate:
           type: integer
           nullable: true
-          minimum: 0
-          maximum: 100
         notes:
           type: string
           nullable: true
@@ -690,6 +734,9 @@ components:
           nullable: true
         totalMatches:
           type: integer
+          nullable: true
+        placement:
+          type: string
           nullable: true
         result:
           type: string
@@ -731,6 +778,9 @@ components:
         totalMatches:
           type: integer
           nullable: true
+        placement:
+          type: string
+          nullable: true
         result:
           type: string
           nullable: true
@@ -750,9 +800,21 @@ components:
           type: integer
         completedReps:
           type: integer
+        repGoal:
+          type: integer
+          nullable: true
         durationMinutes:
           type: integer
+        focusPeriodDays:
+          type: integer
+          nullable: true
         drillMethod:
+          type: string
+          nullable: true
+        gamePlanNotes:
+          type: string
+          nullable: true
+        focusReason:
           type: string
           nullable: true
         progress:
@@ -778,9 +840,21 @@ components:
           type: integer
         completedReps:
           type: integer
+        repGoal:
+          type: integer
+          nullable: true
         durationMinutes:
           type: integer
+        focusPeriodDays:
+          type: integer
+          nullable: true
         drillMethod:
+          type: string
+          nullable: true
+        gamePlanNotes:
+          type: string
+          nullable: true
+        focusReason:
           type: string
           nullable: true
         progress:
@@ -793,6 +867,60 @@ components:
           type: string
           format: date
       required: [techniqueName, targetReps, completedReps, durationMinutes, progress, date]
+
+    OneOnOneSession:
+      type: object
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+          format: date
+        coachName:
+          type: string
+        durationMinutes:
+          type: integer
+        whatLearned:
+          type: string
+          nullable: true
+        keyTechniques:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, date, coachName, durationMinutes, createdAt]
+
+    CreateOneOnOneSession:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        coachName:
+          type: string
+        durationMinutes:
+          type: integer
+        whatLearned:
+          type: string
+          nullable: true
+        keyTechniques:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+      required: [date, coachName, durationMinutes]
+
+    UserSettings:
+      type: object
+      properties:
+        weeklySessionsTarget:
+          type: integer
+      required: [weeklySessionsTarget]
 
     Stats:
       type: object
@@ -825,4 +953,10 @@ components:
           type: integer
         totalFocusSessions:
           type: integer
-      required: [totalSessions, sessionsThisWeek, sessionsThisMonth, sessionsThisYear, totalSparringRounds, upcomingCompetitions, totalCompetitions, totalCompetitionMatches, totalWins, totalLosses, totalFocusSessions]
+        totalMatTimeHours:
+          type: number
+        oneOnOneCount:
+          type: integer
+        weeklySessionsTarget:
+          type: integer
+      required: [totalSessions, sessionsThisWeek, sessionsThisMonth, sessionsThisYear, totalSparringRounds, upcomingCompetitions, totalCompetitions, totalCompetitionMatches, totalWins, totalLosses, totalFocusSessions, totalMatTimeHours, oneOnOneCount, weeklySessionsTarget]

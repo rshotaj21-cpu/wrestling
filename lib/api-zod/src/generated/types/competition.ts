@@ -19,6 +19,7 @@ export interface Competition {
   wins?: number | null;
   losses?: number | null;
   totalMatches?: number | null;
+  placement?: string | null;
   result?: string | null;
   notes?: string | null;
   createdAt: Date;

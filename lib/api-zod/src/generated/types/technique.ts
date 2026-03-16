@@ -13,10 +13,6 @@ export interface Technique {
   name: string;
   category: TechniqueCategory;
   repsInSparring?: number | null;
-  /**
-   * @minimum 0
-   * @maximum 100
-   */
   successRate?: number | null;
   notes?: string | null;
   date: Date;

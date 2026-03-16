@@ -20,16 +20,19 @@ import type {
   Competition,
   CreateCompetition,
   CreateFocusSession,
+  CreateOneOnOneSession,
   CreateSession,
   CreateSparringSession,
   CreateTechnique,
   FocusSession,
   GetSessionsParams,
   HealthStatus,
+  OneOnOneSession,
   Session,
   SparringSession,
   Stats,
   Technique,
+  UserSettings,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -116,9 +119,6 @@ export function useHealthCheck<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary Get all training sessions
- */
 export const getGetSessionsUrl = (params?: GetSessionsParams) => {
   const normalizedParams = new URLSearchParams();
 
@@ -183,10 +183,6 @@ export type GetSessionsQueryResult = NonNullable<
 >;
 export type GetSessionsQueryError = ErrorType<unknown>;
 
-/**
- * @summary Get all training sessions
- */
-
 export function useGetSessions<
   TData = Awaited<ReturnType<typeof getSessions>>,
   TError = ErrorType<unknown>,
@@ -210,9 +206,6 @@ export function useGetSessions<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary Create a training session
- */
 export const getCreateSessionUrl = () => {
   return `/api/sessions`;
 };
@@ -273,9 +266,6 @@ export type CreateSessionMutationResult = NonNullable<
 export type CreateSessionMutationBody = BodyType<CreateSession>;
 export type CreateSessionMutationError = ErrorType<unknown>;
 
-/**
- * @summary Create a training session
- */
 export const useCreateSession = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -296,9 +286,6 @@ export const useCreateSession = <
   return useMutation(getCreateSessionMutationOptions(options));
 };
 
-/**
- * @summary Get a session by ID
- */
 export const getGetSessionUrl = (id: number) => {
   return `/api/sessions/${id}`;
 };
@@ -356,10 +343,6 @@ export type GetSessionQueryResult = NonNullable<
 >;
 export type GetSessionQueryError = ErrorType<void>;
 
-/**
- * @summary Get a session by ID
- */
-
 export function useGetSession<
   TData = Awaited<ReturnType<typeof getSession>>,
   TError = ErrorType<void>,
@@ -383,9 +366,6 @@ export function useGetSession<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary Update a session
- */
 export const getUpdateSessionUrl = (id: number) => {
   return `/api/sessions/${id}`;
 };
@@ -447,9 +427,6 @@ export type UpdateSessionMutationResult = NonNullable<
 export type UpdateSessionMutationBody = BodyType<CreateSession>;
 export type UpdateSessionMutationError = ErrorType<unknown>;
 
-/**
- * @summary Update a session
- */
 export const useUpdateSession = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -470,9 +447,6 @@ export const useUpdateSession = <
   return useMutation(getUpdateSessionMutationOptions(options));
 };
 
-/**
- * @summary Delete a session
- */
 export const getDeleteSessionUrl = (id: number) => {
   return `/api/sessions/${id}`;
 };
@@ -531,9 +505,6 @@ export type DeleteSessionMutationResult = NonNullable<
 
 export type DeleteSessionMutationError = ErrorType<unknown>;
 
-/**
- * @summary Delete a session
- */
 export const useDeleteSession = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -554,9 +525,6 @@ export const useDeleteSession = <
   return useMutation(getDeleteSessionMutationOptions(options));
 };
 
-/**
- * @summary Get all sparring sessions
- */
 export const getGetSparringSessionsUrl = () => {
   return `/api/sparring`;
 };
@@ -605,10 +573,6 @@ export type GetSparringSessionsQueryResult = NonNullable<
 >;
 export type GetSparringSessionsQueryError = ErrorType<unknown>;
 
-/**
- * @summary Get all sparring sessions
- */
-
 export function useGetSparringSessions<
   TData = Awaited<ReturnType<typeof getSparringSessions>>,
   TError = ErrorType<unknown>,
@@ -629,9 +593,6 @@ export function useGetSparringSessions<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary Create a sparring session
- */
 export const getCreateSparringSessionUrl = () => {
   return `/api/sparring`;
 };
@@ -692,9 +653,6 @@ export type CreateSparringSessionMutationResult = NonNullable<
 export type CreateSparringSessionMutationBody = BodyType<CreateSparringSession>;
 export type CreateSparringSessionMutationError = ErrorType<unknown>;
 
-/**
- * @summary Create a sparring session
- */
 export const useCreateSparringSession = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -715,9 +673,6 @@ export const useCreateSparringSession = <
   return useMutation(getCreateSparringSessionMutationOptions(options));
 };
 
-/**
- * @summary Get a sparring session by ID
- */
 export const getGetSparringSessionUrl = (id: number) => {
   return `/api/sparring/${id}`;
 };
@@ -775,10 +730,6 @@ export type GetSparringSessionQueryResult = NonNullable<
 >;
 export type GetSparringSessionQueryError = ErrorType<void>;
 
-/**
- * @summary Get a sparring session by ID
- */
-
 export function useGetSparringSession<
   TData = Awaited<ReturnType<typeof getSparringSession>>,
   TError = ErrorType<void>,
@@ -802,9 +753,6 @@ export function useGetSparringSession<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary Update a sparring session
- */
 export const getUpdateSparringSessionUrl = (id: number) => {
   return `/api/sparring/${id}`;
 };
@@ -866,9 +814,6 @@ export type UpdateSparringSessionMutationResult = NonNullable<
 export type UpdateSparringSessionMutationBody = BodyType<CreateSparringSession>;
 export type UpdateSparringSessionMutationError = ErrorType<unknown>;
 
-/**
- * @summary Update a sparring session
- */
 export const useUpdateSparringSession = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -889,9 +834,6 @@ export const useUpdateSparringSession = <
   return useMutation(getUpdateSparringSessionMutationOptions(options));
 };
 
-/**
- * @summary Delete a sparring session
- */
 export const getDeleteSparringSessionUrl = (id: number) => {
   return `/api/sparring/${id}`;
 };
@@ -950,9 +892,6 @@ export type DeleteSparringSessionMutationResult = NonNullable<
 
 export type DeleteSparringSessionMutationError = ErrorType<unknown>;
 
-/**
- * @summary Delete a sparring session
- */
 export const useDeleteSparringSession = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -973,9 +912,6 @@ export const useDeleteSparringSession = <
   return useMutation(getDeleteSparringSessionMutationOptions(options));
 };
 
-/**
- * @summary Get all techniques
- */
 export const getGetTechniquesUrl = () => {
   return `/api/techniques`;
 };
@@ -1024,10 +960,6 @@ export type GetTechniquesQueryResult = NonNullable<
 >;
 export type GetTechniquesQueryError = ErrorType<unknown>;
 
-/**
- * @summary Get all techniques
- */
-
 export function useGetTechniques<
   TData = Awaited<ReturnType<typeof getTechniques>>,
   TError = ErrorType<unknown>,
@@ -1048,9 +980,6 @@ export function useGetTechniques<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary Create a technique
- */
 export const getCreateTechniqueUrl = () => {
   return `/api/techniques`;
 };
@@ -1111,9 +1040,6 @@ export type CreateTechniqueMutationResult = NonNullable<
 export type CreateTechniqueMutationBody = BodyType<CreateTechnique>;
 export type CreateTechniqueMutationError = ErrorType<unknown>;
 
-/**
- * @summary Create a technique
- */
 export const useCreateTechnique = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -1134,9 +1060,6 @@ export const useCreateTechnique = <
   return useMutation(getCreateTechniqueMutationOptions(options));
 };
 
-/**
- * @summary Update a technique
- */
 export const getUpdateTechniqueUrl = (id: number) => {
   return `/api/techniques/${id}`;
 };
@@ -1198,9 +1121,6 @@ export type UpdateTechniqueMutationResult = NonNullable<
 export type UpdateTechniqueMutationBody = BodyType<CreateTechnique>;
 export type UpdateTechniqueMutationError = ErrorType<unknown>;
 
-/**
- * @summary Update a technique
- */
 export const useUpdateTechnique = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -1221,9 +1141,6 @@ export const useUpdateTechnique = <
   return useMutation(getUpdateTechniqueMutationOptions(options));
 };
 
-/**
- * @summary Delete a technique
- */
 export const getDeleteTechniqueUrl = (id: number) => {
   return `/api/techniques/${id}`;
 };
@@ -1282,9 +1199,6 @@ export type DeleteTechniqueMutationResult = NonNullable<
 
 export type DeleteTechniqueMutationError = ErrorType<unknown>;
 
-/**
- * @summary Delete a technique
- */
 export const useDeleteTechnique = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -1305,9 +1219,6 @@ export const useDeleteTechnique = <
   return useMutation(getDeleteTechniqueMutationOptions(options));
 };
 
-/**
- * @summary Get all competitions
- */
 export const getGetCompetitionsUrl = () => {
   return `/api/competitions`;
 };
@@ -1356,10 +1267,6 @@ export type GetCompetitionsQueryResult = NonNullable<
 >;
 export type GetCompetitionsQueryError = ErrorType<unknown>;
 
-/**
- * @summary Get all competitions
- */
-
 export function useGetCompetitions<
   TData = Awaited<ReturnType<typeof getCompetitions>>,
   TError = ErrorType<unknown>,
@@ -1380,9 +1287,6 @@ export function useGetCompetitions<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary Create a competition
- */
 export const getCreateCompetitionUrl = () => {
   return `/api/competitions`;
 };
@@ -1443,9 +1347,6 @@ export type CreateCompetitionMutationResult = NonNullable<
 export type CreateCompetitionMutationBody = BodyType<CreateCompetition>;
 export type CreateCompetitionMutationError = ErrorType<unknown>;
 
-/**
- * @summary Create a competition
- */
 export const useCreateCompetition = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -1466,9 +1367,6 @@ export const useCreateCompetition = <
   return useMutation(getCreateCompetitionMutationOptions(options));
 };
 
-/**
- * @summary Get competition by ID
- */
 export const getGetCompetitionUrl = (id: number) => {
   return `/api/competitions/${id}`;
 };
@@ -1526,10 +1424,6 @@ export type GetCompetitionQueryResult = NonNullable<
 >;
 export type GetCompetitionQueryError = ErrorType<void>;
 
-/**
- * @summary Get competition by ID
- */
-
 export function useGetCompetition<
   TData = Awaited<ReturnType<typeof getCompetition>>,
   TError = ErrorType<void>,
@@ -1553,9 +1447,6 @@ export function useGetCompetition<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary Update a competition
- */
 export const getUpdateCompetitionUrl = (id: number) => {
   return `/api/competitions/${id}`;
 };
@@ -1617,9 +1508,6 @@ export type UpdateCompetitionMutationResult = NonNullable<
 export type UpdateCompetitionMutationBody = BodyType<CreateCompetition>;
 export type UpdateCompetitionMutationError = ErrorType<unknown>;
 
-/**
- * @summary Update a competition
- */
 export const useUpdateCompetition = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -1640,9 +1528,6 @@ export const useUpdateCompetition = <
   return useMutation(getUpdateCompetitionMutationOptions(options));
 };
 
-/**
- * @summary Delete a competition
- */
 export const getDeleteCompetitionUrl = (id: number) => {
   return `/api/competitions/${id}`;
 };
@@ -1701,9 +1586,6 @@ export type DeleteCompetitionMutationResult = NonNullable<
 
 export type DeleteCompetitionMutationError = ErrorType<unknown>;
 
-/**
- * @summary Delete a competition
- */
 export const useDeleteCompetition = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -1724,9 +1606,6 @@ export const useDeleteCompetition = <
   return useMutation(getDeleteCompetitionMutationOptions(options));
 };
 
-/**
- * @summary Get all focus sessions
- */
 export const getGetFocusSessionsUrl = () => {
   return `/api/focus`;
 };
@@ -1775,10 +1654,6 @@ export type GetFocusSessionsQueryResult = NonNullable<
 >;
 export type GetFocusSessionsQueryError = ErrorType<unknown>;
 
-/**
- * @summary Get all focus sessions
- */
-
 export function useGetFocusSessions<
   TData = Awaited<ReturnType<typeof getFocusSessions>>,
   TError = ErrorType<unknown>,
@@ -1799,9 +1674,6 @@ export function useGetFocusSessions<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary Create a focus session
- */
 export const getCreateFocusSessionUrl = () => {
   return `/api/focus`;
 };
@@ -1862,9 +1734,6 @@ export type CreateFocusSessionMutationResult = NonNullable<
 export type CreateFocusSessionMutationBody = BodyType<CreateFocusSession>;
 export type CreateFocusSessionMutationError = ErrorType<unknown>;
 
-/**
- * @summary Create a focus session
- */
 export const useCreateFocusSession = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -1885,9 +1754,6 @@ export const useCreateFocusSession = <
   return useMutation(getCreateFocusSessionMutationOptions(options));
 };
 
-/**
- * @summary Update a focus session
- */
 export const getUpdateFocusSessionUrl = (id: number) => {
   return `/api/focus/${id}`;
 };
@@ -1949,9 +1815,6 @@ export type UpdateFocusSessionMutationResult = NonNullable<
 export type UpdateFocusSessionMutationBody = BodyType<CreateFocusSession>;
 export type UpdateFocusSessionMutationError = ErrorType<unknown>;
 
-/**
- * @summary Update a focus session
- */
 export const useUpdateFocusSession = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -1972,9 +1835,6 @@ export const useUpdateFocusSession = <
   return useMutation(getUpdateFocusSessionMutationOptions(options));
 };
 
-/**
- * @summary Delete a focus session
- */
 export const getDeleteFocusSessionUrl = (id: number) => {
   return `/api/focus/${id}`;
 };
@@ -2033,9 +1893,6 @@ export type DeleteFocusSessionMutationResult = NonNullable<
 
 export type DeleteFocusSessionMutationError = ErrorType<unknown>;
 
-/**
- * @summary Delete a focus session
- */
 export const useDeleteFocusSession = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -2056,9 +1913,461 @@ export const useDeleteFocusSession = <
   return useMutation(getDeleteFocusSessionMutationOptions(options));
 };
 
-/**
- * @summary Get training statistics
- */
+export const getGetOneOnOneSessionsUrl = () => {
+  return `/api/one-on-one`;
+};
+
+export const getOneOnOneSessions = async (
+  options?: RequestInit,
+): Promise<OneOnOneSession[]> => {
+  return customFetch<OneOnOneSession[]>(getGetOneOnOneSessionsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetOneOnOneSessionsQueryKey = () => {
+  return [`/api/one-on-one`] as const;
+};
+
+export const getGetOneOnOneSessionsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getOneOnOneSessions>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getOneOnOneSessions>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetOneOnOneSessionsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getOneOnOneSessions>>
+  > = ({ signal }) => getOneOnOneSessions({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getOneOnOneSessions>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetOneOnOneSessionsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getOneOnOneSessions>>
+>;
+export type GetOneOnOneSessionsQueryError = ErrorType<unknown>;
+
+export function useGetOneOnOneSessions<
+  TData = Awaited<ReturnType<typeof getOneOnOneSessions>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getOneOnOneSessions>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetOneOnOneSessionsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getCreateOneOnOneSessionUrl = () => {
+  return `/api/one-on-one`;
+};
+
+export const createOneOnOneSession = async (
+  createOneOnOneSession: CreateOneOnOneSession,
+  options?: RequestInit,
+): Promise<OneOnOneSession> => {
+  return customFetch<OneOnOneSession>(getCreateOneOnOneSessionUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createOneOnOneSession),
+  });
+};
+
+export const getCreateOneOnOneSessionMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createOneOnOneSession>>,
+    TError,
+    { data: BodyType<CreateOneOnOneSession> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createOneOnOneSession>>,
+  TError,
+  { data: BodyType<CreateOneOnOneSession> },
+  TContext
+> => {
+  const mutationKey = ["createOneOnOneSession"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createOneOnOneSession>>,
+    { data: BodyType<CreateOneOnOneSession> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createOneOnOneSession(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateOneOnOneSessionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createOneOnOneSession>>
+>;
+export type CreateOneOnOneSessionMutationBody = BodyType<CreateOneOnOneSession>;
+export type CreateOneOnOneSessionMutationError = ErrorType<unknown>;
+
+export const useCreateOneOnOneSession = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createOneOnOneSession>>,
+    TError,
+    { data: BodyType<CreateOneOnOneSession> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createOneOnOneSession>>,
+  TError,
+  { data: BodyType<CreateOneOnOneSession> },
+  TContext
+> => {
+  return useMutation(getCreateOneOnOneSessionMutationOptions(options));
+};
+
+export const getUpdateOneOnOneSessionUrl = (id: number) => {
+  return `/api/one-on-one/${id}`;
+};
+
+export const updateOneOnOneSession = async (
+  id: number,
+  createOneOnOneSession: CreateOneOnOneSession,
+  options?: RequestInit,
+): Promise<OneOnOneSession> => {
+  return customFetch<OneOnOneSession>(getUpdateOneOnOneSessionUrl(id), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createOneOnOneSession),
+  });
+};
+
+export const getUpdateOneOnOneSessionMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateOneOnOneSession>>,
+    TError,
+    { id: number; data: BodyType<CreateOneOnOneSession> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateOneOnOneSession>>,
+  TError,
+  { id: number; data: BodyType<CreateOneOnOneSession> },
+  TContext
+> => {
+  const mutationKey = ["updateOneOnOneSession"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateOneOnOneSession>>,
+    { id: number; data: BodyType<CreateOneOnOneSession> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateOneOnOneSession(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateOneOnOneSessionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateOneOnOneSession>>
+>;
+export type UpdateOneOnOneSessionMutationBody = BodyType<CreateOneOnOneSession>;
+export type UpdateOneOnOneSessionMutationError = ErrorType<unknown>;
+
+export const useUpdateOneOnOneSession = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateOneOnOneSession>>,
+    TError,
+    { id: number; data: BodyType<CreateOneOnOneSession> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateOneOnOneSession>>,
+  TError,
+  { id: number; data: BodyType<CreateOneOnOneSession> },
+  TContext
+> => {
+  return useMutation(getUpdateOneOnOneSessionMutationOptions(options));
+};
+
+export const getDeleteOneOnOneSessionUrl = (id: number) => {
+  return `/api/one-on-one/${id}`;
+};
+
+export const deleteOneOnOneSession = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteOneOnOneSessionUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteOneOnOneSessionMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteOneOnOneSession>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteOneOnOneSession>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteOneOnOneSession"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteOneOnOneSession>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteOneOnOneSession(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteOneOnOneSessionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteOneOnOneSession>>
+>;
+
+export type DeleteOneOnOneSessionMutationError = ErrorType<unknown>;
+
+export const useDeleteOneOnOneSession = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteOneOnOneSession>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteOneOnOneSession>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteOneOnOneSessionMutationOptions(options));
+};
+
+export const getGetSettingsUrl = () => {
+  return `/api/settings`;
+};
+
+export const getSettings = async (
+  options?: RequestInit,
+): Promise<UserSettings> => {
+  return customFetch<UserSettings>(getGetSettingsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetSettingsQueryKey = () => {
+  return [`/api/settings`] as const;
+};
+
+export const getGetSettingsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getSettings>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getSettings>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetSettingsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getSettings>>> = ({
+    signal,
+  }) => getSettings({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getSettings>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetSettingsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getSettings>>
+>;
+export type GetSettingsQueryError = ErrorType<unknown>;
+
+export function useGetSettings<
+  TData = Awaited<ReturnType<typeof getSettings>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getSettings>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetSettingsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getUpdateSettingsUrl = () => {
+  return `/api/settings`;
+};
+
+export const updateSettings = async (
+  userSettings: UserSettings,
+  options?: RequestInit,
+): Promise<UserSettings> => {
+  return customFetch<UserSettings>(getUpdateSettingsUrl(), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(userSettings),
+  });
+};
+
+export const getUpdateSettingsMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateSettings>>,
+    TError,
+    { data: BodyType<UserSettings> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateSettings>>,
+  TError,
+  { data: BodyType<UserSettings> },
+  TContext
+> => {
+  const mutationKey = ["updateSettings"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateSettings>>,
+    { data: BodyType<UserSettings> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return updateSettings(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateSettingsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateSettings>>
+>;
+export type UpdateSettingsMutationBody = BodyType<UserSettings>;
+export type UpdateSettingsMutationError = ErrorType<unknown>;
+
+export const useUpdateSettings = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateSettings>>,
+    TError,
+    { data: BodyType<UserSettings> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateSettings>>,
+  TError,
+  { data: BodyType<UserSettings> },
+  TContext
+> => {
+  return useMutation(getUpdateSettingsMutationOptions(options));
+};
+
 export const getGetStatsUrl = () => {
   return `/api/stats`;
 };
@@ -2100,10 +2409,6 @@ export type GetStatsQueryResult = NonNullable<
   Awaited<ReturnType<typeof getStats>>
 >;
 export type GetStatsQueryError = ErrorType<unknown>;
-
-/**
- * @summary Get training statistics
- */
 
 export function useGetStats<
   TData = Awaited<ReturnType<typeof getStats>>,

@@ -20,4 +20,7 @@ export interface Stats {
   totalWins: number;
   totalLosses: number;
   totalFocusSessions: number;
+  totalMatTimeHours: number;
+  oneOnOneCount: number;
+  weeklySessionsTarget: number;
 }

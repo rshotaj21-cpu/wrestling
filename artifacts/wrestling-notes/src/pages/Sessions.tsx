@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useGetSessions, useCreateSession, useDeleteSession, Session } from "@workspace/api-client-react";
-import { Plus, Trash2, Dumbbell, Star, Calendar as CalendarIcon, Clock } from "lucide-react";
+import { useGetSessions, useCreateSession, useDeleteSession, useUpdateSession, Session } from "@workspace/api-client-react";
+import { Plus, Trash2, Dumbbell, Star, Calendar as CalendarIcon, Clock, Edit2 } from "lucide-react";
 import { Dialog, Input, Textarea, Select, Button } from "@/components/ui/DialogComponents";
 import { formatDate } from "@/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from "framer-motion";
 export default function Sessions() {
   const { data: sessions, isLoading } = useGetSessions();
   const [isAddOpen, setIsAddOpen] = useState(false);
+  const [editSession, setEditSession] = useState<Session | null>(null);
 
   return (
     <div className="space-y-6">
@@ -30,7 +31,7 @@ export default function Sessions() {
         <div className="grid gap-4">
           <AnimatePresence>
             {sessions?.map(session => (
-              <SessionCard key={session.id} session={session} />
+              <SessionCard key={session.id} session={session} onEdit={() => setEditSession(session)} />
             ))}
             {sessions?.length === 0 && (
               <div className="text-center py-12 text-muted-foreground bg-card/50 rounded-3xl border border-border/50 border-dashed">
@@ -42,24 +43,28 @@ export default function Sessions() {
         </div>
       )}
 
-      <AddSessionDialog open={isAddOpen} onOpenChange={setIsAddOpen} />
+      <SessionDialog open={isAddOpen} onOpenChange={setIsAddOpen} />
+      {editSession && <SessionDialog open={!!editSession} onOpenChange={() => setEditSession(null)} existing={editSession} />}
     </div>
   );
 }
 
-function SessionCard({ session }: { session: Session }) {
+function SessionCard({ session, onEdit }: { session: Session; onEdit: () => void }) {
   const deleteMutation = useDeleteSession();
   const queryClient = useQueryClient();
 
   const handleDelete = () => {
-    if(confirm("Delete this session?")) {
+    if (confirm("Delete this session?")) {
       deleteMutation.mutate({ id: session.id }, {
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: ["/api/sessions"] })
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: ["/api/sessions"] });
+          queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
+        }
       });
     }
   };
 
-  const typeColors = {
+  const typeColors: Record<string, string> = {
     training: "bg-blue-500/10 text-blue-400 border-blue-500/20",
     drilling: "bg-purple-500/10 text-purple-400 border-purple-500/20",
     competition_prep: "bg-orange-500/10 text-orange-400 border-orange-500/20",
@@ -67,7 +72,7 @@ function SessionCard({ session }: { session: Session }) {
   };
 
   return (
-    <motion.div 
+    <motion.div
       layout
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
@@ -77,20 +82,25 @@ function SessionCard({ session }: { session: Session }) {
       <div className="flex justify-between items-start mb-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className={`px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider border ${typeColors[session.sessionType]}`}>
+            <span className={`px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider border ${typeColors[session.sessionType] || ''}`}>
               {session.sessionType.replace('_', ' ')}
             </span>
             <div className="flex text-yellow-500">
               {[...Array(5)].map((_, i) => (
-                <Star key={i} className={`w-3.5 h-3.5 ${i < session.rating ? 'fill-current' : 'text-muted/30'}`} />
+                <Star key={i} className={`w-3.5 h-3.5 ${i < session.rating ? 'fill-current' : 'opacity-20'}`} />
               ))}
             </div>
           </div>
-          <h3 className="text-xl font-bold text-foreground">{session.title}</h3>
+          <h3 className="text-xl font-bold">{session.title}</h3>
         </div>
-        <button onClick={handleDelete} className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors opacity-0 group-hover:opacity-100">
-          <Trash2 className="w-4 h-4" />
-        </button>
+        <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          <button onClick={onEdit} className="p-2 text-muted-foreground hover:text-foreground hover:bg-white/5 rounded-lg transition-colors">
+            <Edit2 className="w-4 h-4" />
+          </button>
+          <button onClick={handleDelete} className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors">
+            <Trash2 className="w-4 h-4" />
+          </button>
+        </div>
       </div>
 
       <div className="flex gap-4 text-sm text-muted-foreground mb-4">
@@ -99,7 +109,7 @@ function SessionCard({ session }: { session: Session }) {
       </div>
 
       {(session.wentWell || session.needsWork) && (
-        <div className="grid sm:grid-cols-2 gap-4 mt-4 pt-4 border-t border-border/30">
+        <div className="grid sm:grid-cols-2 gap-4 pt-4 border-t border-border/30">
           {session.wentWell && (
             <div>
               <div className="text-xs font-bold text-emerald-400 uppercase mb-1">Went Well</div>
@@ -118,44 +128,51 @@ function SessionCard({ session }: { session: Session }) {
   );
 }
 
-function AddSessionDialog({ open, onOpenChange }: { open: boolean, onOpenChange: (o: boolean) => void }) {
+function SessionDialog({ open, onOpenChange, existing }: { open: boolean; onOpenChange: (o: boolean) => void; existing?: Session }) {
   const [formData, setFormData] = useState({
-    title: "",
-    date: new Date().toISOString().split('T')[0],
-    durationMinutes: 90,
-    rating: 3,
-    sessionType: "training" as any,
-    wentWell: "",
-    needsWork: "",
-    notes: ""
+    title: existing?.title || "",
+    date: existing?.date || new Date().toISOString().split('T')[0],
+    durationMinutes: existing?.durationMinutes || 90,
+    rating: existing?.rating || 3,
+    sessionType: (existing?.sessionType || "training") as any,
+    wentWell: existing?.wentWell || "",
+    needsWork: existing?.needsWork || "",
+    notes: existing?.notes || "",
   });
 
   const createMutation = useCreateSession();
+  const updateMutation = useUpdateSession();
   const queryClient = useQueryClient();
+
+  const invalidate = () => {
+    queryClient.invalidateQueries({ queryKey: ["/api/sessions"] });
+    queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
+    onOpenChange(false);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    createMutation.mutate({ data: formData }, {
-      onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ["/api/sessions"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
-        onOpenChange(false);
-      }
-    });
+    if (existing) {
+      updateMutation.mutate({ id: existing.id, data: formData }, { onSuccess: invalidate });
+    } else {
+      createMutation.mutate({ data: formData }, { onSuccess: invalidate });
+    }
   };
+
+  const isPending = createMutation.isPending || updateMutation.isPending;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <div className="mb-4">
-        <h2 className="text-2xl font-display font-bold">Log Session</h2>
+        <h2 className="text-2xl font-display font-bold">{existing ? "Edit Session" : "Log Session"}</h2>
         <p className="text-sm text-muted-foreground">Record your training details.</p>
       </div>
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid grid-cols-2 gap-4">
-          <div className="col-span-2">
-            <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Title</label>
-            <Input required value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} placeholder="e.g. Open Mat, Takedown Drills" />
-          </div>
+        <div>
+          <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Title</label>
+          <Input required value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} placeholder="e.g. Open Mat, Takedown Drills" />
+        </div>
+        <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Date</label>
             <Input type="date" required value={formData.date} onChange={e => setFormData({...formData, date: e.target.value})} />
@@ -166,8 +183,8 @@ function AddSessionDialog({ open, onOpenChange }: { open: boolean, onOpenChange:
           </div>
           <div>
             <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Type</label>
-            <Select 
-              value={formData.sessionType} 
+            <Select
+              value={formData.sessionType}
               onChange={v => setFormData({...formData, sessionType: v as any})}
               options={[
                 {label: 'Training', value: 'training'},
@@ -178,15 +195,14 @@ function AddSessionDialog({ open, onOpenChange }: { open: boolean, onOpenChange:
             />
           </div>
           <div>
-            <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Rating (1-5)</label>
-            <Select 
-              value={formData.rating.toString()} 
+            <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Rating</label>
+            <Select
+              value={formData.rating.toString()}
               onChange={v => setFormData({...formData, rating: parseInt(v)})}
-              options={['1','2','3','4','5'].map(n => ({label: `${n} Stars`, value: n}))}
+              options={['1','2','3','4','5'].map(n => ({label: `${n} Star${n === '1' ? '' : 's'}`, value: n}))}
             />
           </div>
         </div>
-        
         <div>
           <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">What went well?</label>
           <Textarea value={formData.wentWell} onChange={e => setFormData({...formData, wentWell: e.target.value})} placeholder="Hit my single leg setup perfectly..." />
@@ -195,9 +211,8 @@ function AddSessionDialog({ open, onOpenChange }: { open: boolean, onOpenChange:
           <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">What needs work?</label>
           <Textarea value={formData.needsWork} onChange={e => setFormData({...formData, needsWork: e.target.value})} placeholder="Got stuck under bottom pressure..." />
         </div>
-
-        <Button type="submit" className="w-full mt-2" disabled={createMutation.isPending}>
-          {createMutation.isPending ? "Saving..." : "Save Session"}
+        <Button type="submit" className="w-full mt-2" disabled={isPending}>
+          {isPending ? "Saving..." : existing ? "Save Changes" : "Save Session"}
         </Button>
       </form>
     </Dialog>

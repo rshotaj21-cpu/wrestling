@@ -11,8 +11,12 @@ export interface CreateFocusSession {
   techniqueName: string;
   targetReps: number;
   completedReps: number;
+  repGoal?: number | null;
   durationMinutes: number;
+  focusPeriodDays?: number | null;
   drillMethod?: string | null;
+  gamePlanNotes?: string | null;
+  focusReason?: string | null;
   progress: CreateFocusSessionProgress;
   notes?: string | null;
   date: Date;

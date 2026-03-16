@@ -122,10 +122,6 @@ export interface Technique {
   name: string;
   category: TechniqueCategory;
   repsInSparring?: number | null;
-  /**
-   * @minimum 0
-   * @maximum 100
-   */
   successRate?: number | null;
   notes?: string | null;
   date: string;
@@ -150,10 +146,6 @@ export interface CreateTechnique {
   name: string;
   category: CreateTechniqueCategory;
   repsInSparring?: number | null;
-  /**
-   * @minimum 0
-   * @maximum 100
-   */
   successRate?: number | null;
   notes?: string | null;
   date: string;
@@ -187,6 +179,7 @@ export interface Competition {
   wins?: number | null;
   losses?: number | null;
   totalMatches?: number | null;
+  placement?: string | null;
   result?: string | null;
   notes?: string | null;
   createdAt: string;
@@ -219,6 +212,7 @@ export interface CreateCompetition {
   wins?: number | null;
   losses?: number | null;
   totalMatches?: number | null;
+  placement?: string | null;
   result?: string | null;
   notes?: string | null;
 }
@@ -237,8 +231,12 @@ export interface FocusSession {
   techniqueName: string;
   targetReps: number;
   completedReps: number;
+  repGoal?: number | null;
   durationMinutes: number;
+  focusPeriodDays?: number | null;
   drillMethod?: string | null;
+  gamePlanNotes?: string | null;
+  focusReason?: string | null;
   progress: FocusSessionProgress;
   notes?: string | null;
   date: string;
@@ -258,11 +256,39 @@ export interface CreateFocusSession {
   techniqueName: string;
   targetReps: number;
   completedReps: number;
+  repGoal?: number | null;
   durationMinutes: number;
+  focusPeriodDays?: number | null;
   drillMethod?: string | null;
+  gamePlanNotes?: string | null;
+  focusReason?: string | null;
   progress: CreateFocusSessionProgress;
   notes?: string | null;
   date: string;
+}
+
+export interface OneOnOneSession {
+  id: number;
+  date: string;
+  coachName: string;
+  durationMinutes: number;
+  whatLearned?: string | null;
+  keyTechniques?: string | null;
+  notes?: string | null;
+  createdAt: string;
+}
+
+export interface CreateOneOnOneSession {
+  date: string;
+  coachName: string;
+  durationMinutes: number;
+  whatLearned?: string | null;
+  keyTechniques?: string | null;
+  notes?: string | null;
+}
+
+export interface UserSettings {
+  weeklySessionsTarget: number;
 }
 
 export interface Stats {
@@ -279,6 +305,9 @@ export interface Stats {
   totalWins: number;
   totalLosses: number;
   totalFocusSessions: number;
+  totalMatTimeHours: number;
+  oneOnOneCount: number;
+  weeklySessionsTarget: number;
 }
 
 export type GetSessionsParams = {

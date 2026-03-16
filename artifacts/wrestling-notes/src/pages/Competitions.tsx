@@ -132,16 +132,14 @@ function CompCard({ comp, isUpcoming = false, onEdit }: { comp: Competition; isU
             </div>
           )}
 
-          {!isUpcoming && (
-            <div className="flex gap-1 ml-2 opacity-0 group-hover:opacity-100 transition-opacity">
-              <button onClick={() => onEdit(comp)} className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors">
-                <Edit2 className="w-4 h-4" />
-              </button>
-              <button onClick={handleDelete} className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors">
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </div>
-          )}
+          <div className="flex gap-1 ml-2 opacity-0 group-hover:opacity-100 transition-opacity">
+            <button onClick={() => onEdit(comp)} className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors">
+              <Edit2 className="w-4 h-4" />
+            </button>
+            <button onClick={handleDelete} className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors">
+              <Trash2 className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         <div className="flex flex-wrap gap-4 text-sm text-muted-foreground mb-4">
@@ -174,9 +172,19 @@ function CompCard({ comp, isUpcoming = false, onEdit }: { comp: Competition; isU
           </div>
         )}
 
+        {comp.placement && (
+          <div className="mb-3">
+            {comp.placement === '1st' && <span className="text-2xl font-display font-black text-yellow-400">🥇 1st Place — Gold</span>}
+            {comp.placement === '2nd' && <span className="text-2xl font-display font-black text-slate-300">🥈 2nd Place — Silver</span>}
+            {comp.placement === '3rd' && <span className="text-2xl font-display font-black text-amber-500">🥉 3rd Place — Bronze</span>}
+            {comp.placement === '4th-6th' && <span className="text-xl font-display font-black text-muted-foreground">🏅 4th–6th Place</span>}
+            {comp.placement === '7th+' && <span className="text-xl font-display font-black text-muted-foreground">🏅 7th Place or above</span>}
+          </div>
+        )}
+
         {comp.result && (
           <div className="mt-2 p-3 bg-accent/10 border border-accent/20 rounded-xl">
-            <div className="text-xs font-bold text-accent uppercase mb-1">Result / Notes</div>
+            <div className="text-xs font-bold text-accent uppercase mb-1">Result Notes</div>
             <p className="text-sm font-medium text-foreground">{comp.result}</p>
           </div>
         )}
@@ -196,6 +204,7 @@ function CompDialog({ open, onOpenChange, existing }: { open: boolean; onOpenCha
     wins: existing?.wins ?? null as number | null,
     losses: existing?.losses ?? null as number | null,
     totalMatches: existing?.totalMatches ?? null as number | null,
+    placement: existing?.placement || "" as string | null,
     result: existing?.result || "",
     notes: existing?.notes || ""
   });
@@ -218,6 +227,7 @@ function CompDialog({ open, onOpenChange, existing }: { open: boolean; onOpenCha
       wins: formData.wins !== null && formData.wins !== undefined ? Number(formData.wins) : null,
       losses: formData.losses !== null && formData.losses !== undefined ? Number(formData.losses) : null,
       totalMatches: formData.totalMatches !== null && formData.totalMatches !== undefined ? Number(formData.totalMatches) : null,
+      placement: formData.placement || null,
     };
     if (existing) {
       updateMutation.mutate({ id: existing.id, data: payload }, { onSuccess: invalidate });
@@ -312,8 +322,31 @@ function CompDialog({ open, onOpenChange, existing }: { open: boolean; onOpenCha
               </div>
             </div>
             <div>
-              <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Result / Placing</label>
-              <Input value={formData.result} onChange={e => setFormData({...formData, result: e.target.value})} placeholder="e.g. 1st Place, Gold" />
+              <label className="text-xs font-bold text-muted-foreground uppercase mb-2 block">Placement / Medal</label>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { value: "1st", label: "🥇 1st", color: "border-yellow-400/50 text-yellow-400 bg-yellow-400/10" },
+                  { value: "2nd", label: "🥈 2nd", color: "border-slate-400/50 text-slate-300 bg-slate-400/10" },
+                  { value: "3rd", label: "🥉 3rd", color: "border-amber-600/50 text-amber-500 bg-amber-600/10" },
+                  { value: "4th-6th", label: "🏅 4th–6th", color: "border-border/50 text-muted-foreground bg-secondary/30" },
+                  { value: "7th+", label: "🏅 7th+", color: "border-border/50 text-muted-foreground bg-secondary/30" },
+                ].map(opt => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setFormData({...formData, placement: formData.placement === opt.value ? null : opt.value})}
+                    className={`px-3 py-1.5 rounded-xl text-sm font-bold border transition-all ${
+                      formData.placement === opt.value ? `${opt.color} ring-2 ring-offset-1 ring-offset-background ring-current` : `border-border/30 text-muted-foreground hover:${opt.color}`
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Result Notes</label>
+              <Input value={formData.result} onChange={e => setFormData({...formData, result: e.target.value})} placeholder="e.g. Won by tech fall, lost by points in final..." />
             </div>
           </>
         )}

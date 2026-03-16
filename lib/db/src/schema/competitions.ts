@@ -13,6 +13,7 @@ export const competitionsTable = pgTable("competitions", {
   wins: integer("wins"),
   losses: integer("losses"),
   totalMatches: integer("total_matches"),
+  placement: text("placement"),
   result: text("result"),
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
