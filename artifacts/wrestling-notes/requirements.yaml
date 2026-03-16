@@ -1,0 +1,19 @@
+packages:
+  "framer-motion": "For athletic, smooth page transitions and micro-interactions"
+  "date-fns": "For complex calendar logic and date formatting"
+  "react-hook-form": "For robust form state management"
+  "@hookform/resolvers": "For form validation"
+  "clsx": "For class name merging"
+  "tailwind-merge": "For class name merging"
+
+images:
+  - path: "artifacts/wrestling-notes/public/images/hero-bg.png"
+    description: "Dark, moody athletic background with a subtle silhouette of two wrestlers engaged in a tie-up, low key lighting with vibrant neon orange rim lights, high contrast, minimalist"
+    aspect_ratio: "16:9"
+  - path: "artifacts/wrestling-notes/public/images/focus-bg.png"
+    description: "Abstract geometric pattern in dark gray and black with electric green accents, representing focus, precision, and training"
+    aspect_ratio: "16:9"
+
+notes:
+  - "App uses dark athletic theme by default for high contrast and ADHD-friendly focus"
+  - "Assuming @workspace/api-client-react hooks return data directly or nested in data property depending on orval config. Orval usually returns data directly."

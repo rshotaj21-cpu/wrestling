@@ -1,22 +1,30 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Freestyle Wrestling Notes API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: sessions
+    description: Training session operations
+  - name: sparring
+    description: Sparring session operations
+  - name: techniques
+    description: Technique tracking operations
+  - name: competitions
+    description: Competition tracking operations
+  - name: focus
+    description: Focus/drill session operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +32,436 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /sessions:
+    get:
+      operationId: getSessions
+      tags: [sessions]
+      summary: Get all training sessions
+      parameters:
+        - name: month
+          in: query
+          schema:
+            type: integer
+        - name: year
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Session"
+    post:
+      operationId: createSession
+      tags: [sessions]
+      summary: Create a training session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSession"
+      responses:
+        "201":
+          description: Created session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+
+  /sessions/{id}:
+    get:
+      operationId: getSession
+      tags: [sessions]
+      summary: Get a session by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "404":
+          description: Not found
+    put:
+      operationId: updateSession
+      tags: [sessions]
+      summary: Update a session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSession"
+      responses:
+        "200":
+          description: Updated session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+    delete:
+      operationId: deleteSession
+      tags: [sessions]
+      summary: Delete a session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /sparring:
+    get:
+      operationId: getSparringSessions
+      tags: [sparring]
+      summary: Get all sparring sessions
+      responses:
+        "200":
+          description: List of sparring sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SparringSession"
+    post:
+      operationId: createSparringSession
+      tags: [sparring]
+      summary: Create a sparring session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSparringSession"
+      responses:
+        "201":
+          description: Created sparring session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SparringSession"
+
+  /sparring/{id}:
+    get:
+      operationId: getSparringSession
+      tags: [sparring]
+      summary: Get a sparring session by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Sparring session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SparringSession"
+        "404":
+          description: Not found
+    put:
+      operationId: updateSparringSession
+      tags: [sparring]
+      summary: Update a sparring session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSparringSession"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SparringSession"
+    delete:
+      operationId: deleteSparringSession
+      tags: [sparring]
+      summary: Delete a sparring session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /techniques:
+    get:
+      operationId: getTechniques
+      tags: [techniques]
+      summary: Get all techniques
+      responses:
+        "200":
+          description: List of techniques
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Technique"
+    post:
+      operationId: createTechnique
+      tags: [techniques]
+      summary: Create a technique
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTechnique"
+      responses:
+        "201":
+          description: Created technique
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Technique"
+
+  /techniques/{id}:
+    put:
+      operationId: updateTechnique
+      tags: [techniques]
+      summary: Update a technique
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTechnique"
+      responses:
+        "200":
+          description: Updated technique
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Technique"
+    delete:
+      operationId: deleteTechnique
+      tags: [techniques]
+      summary: Delete a technique
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /competitions:
+    get:
+      operationId: getCompetitions
+      tags: [competitions]
+      summary: Get all competitions
+      responses:
+        "200":
+          description: List of competitions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Competition"
+    post:
+      operationId: createCompetition
+      tags: [competitions]
+      summary: Create a competition
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCompetition"
+      responses:
+        "201":
+          description: Created competition
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Competition"
+
+  /competitions/{id}:
+    get:
+      operationId: getCompetition
+      tags: [competitions]
+      summary: Get competition by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Competition
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Competition"
+        "404":
+          description: Not found
+    put:
+      operationId: updateCompetition
+      tags: [competitions]
+      summary: Update a competition
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCompetition"
+      responses:
+        "200":
+          description: Updated competition
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Competition"
+    delete:
+      operationId: deleteCompetition
+      tags: [competitions]
+      summary: Delete a competition
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /focus:
+    get:
+      operationId: getFocusSessions
+      tags: [focus]
+      summary: Get all focus sessions
+      responses:
+        "200":
+          description: List of focus sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FocusSession"
+    post:
+      operationId: createFocusSession
+      tags: [focus]
+      summary: Create a focus session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFocusSession"
+      responses:
+        "201":
+          description: Created focus session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FocusSession"
+
+  /focus/{id}:
+    put:
+      operationId: updateFocusSession
+      tags: [focus]
+      summary: Update a focus session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFocusSession"
+      responses:
+        "200":
+          description: Updated focus session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FocusSession"
+    delete:
+      operationId: deleteFocusSession
+      tags: [focus]
+      summary: Delete a focus session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [sessions]
+      summary: Get training statistics
+      responses:
+        "200":
+          description: Statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Stats"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +469,360 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    Session:
+      type: object
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+          format: date
+        title:
+          type: string
+        durationMinutes:
+          type: integer
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        wentWell:
+          type: string
+          nullable: true
+        needsWork:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        sessionType:
+          type: string
+          enum: [training, drilling, competition_prep, technique]
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, date, title, durationMinutes, rating, sessionType, createdAt]
+
+    CreateSession:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        title:
+          type: string
+        durationMinutes:
+          type: integer
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        wentWell:
+          type: string
+          nullable: true
+        needsWork:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        sessionType:
+          type: string
+          enum: [training, drilling, competition_prep, technique]
+      required: [date, title, durationMinutes, rating, sessionType]
+
+    SparringSession:
+      type: object
+      properties:
+        id:
+          type: integer
+        sessionId:
+          type: integer
+          nullable: true
+        date:
+          type: string
+          format: date
+        rounds:
+          type: integer
+        roundDurationSeconds:
+          type: integer
+        enduranceRating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        roundsRating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        wentWell:
+          type: string
+          nullable: true
+        needsWork:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, date, rounds, roundDurationSeconds, enduranceRating, roundsRating, createdAt]
+
+    CreateSparringSession:
+      type: object
+      properties:
+        sessionId:
+          type: integer
+          nullable: true
+        date:
+          type: string
+          format: date
+        rounds:
+          type: integer
+        roundDurationSeconds:
+          type: integer
+        enduranceRating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        roundsRating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        wentWell:
+          type: string
+          nullable: true
+        needsWork:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+      required: [date, rounds, roundDurationSeconds, enduranceRating, roundsRating]
+
+    Technique:
+      type: object
+      properties:
+        id:
+          type: integer
+        sessionId:
+          type: integer
+          nullable: true
+        name:
+          type: string
+        category:
+          type: string
+          enum: [takedown, scramble, top_control, bottom_defense, tie_up, leg_attack, counter]
+        repsInSparring:
+          type: integer
+          nullable: true
+        successRate:
+          type: integer
+          nullable: true
+          minimum: 0
+          maximum: 100
+        notes:
+          type: string
+          nullable: true
+        date:
+          type: string
+          format: date
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, category, date, createdAt]
+
+    CreateTechnique:
+      type: object
+      properties:
+        sessionId:
+          type: integer
+          nullable: true
+        name:
+          type: string
+        category:
+          type: string
+          enum: [takedown, scramble, top_control, bottom_defense, tie_up, leg_attack, counter]
+        repsInSparring:
+          type: integer
+          nullable: true
+        successRate:
+          type: integer
+          nullable: true
+          minimum: 0
+          maximum: 100
+        notes:
+          type: string
+          nullable: true
+        date:
+          type: string
+          format: date
+      required: [name, category, date]
+
+    Competition:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        date:
+          type: string
+          format: date
+        location:
+          type: string
+          nullable: true
+        weightClassKg:
+          type: number
+          nullable: true
+        style:
+          type: string
+          enum: [freestyle, greco_roman]
+        status:
+          type: string
+          enum: [upcoming, completed, cancelled]
+        wins:
+          type: integer
+          nullable: true
+        losses:
+          type: integer
+          nullable: true
+        totalMatches:
+          type: integer
+          nullable: true
+        result:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, date, style, status, createdAt]
+
+    CreateCompetition:
+      type: object
+      properties:
+        name:
+          type: string
+        date:
+          type: string
+          format: date
+        location:
+          type: string
+          nullable: true
+        weightClassKg:
+          type: number
+          nullable: true
+        style:
+          type: string
+          enum: [freestyle, greco_roman]
+        status:
+          type: string
+          enum: [upcoming, completed, cancelled]
+        wins:
+          type: integer
+          nullable: true
+        losses:
+          type: integer
+          nullable: true
+        totalMatches:
+          type: integer
+          nullable: true
+        result:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+      required: [name, date, style, status]
+
+    FocusSession:
+      type: object
+      properties:
+        id:
+          type: integer
+        techniqueName:
+          type: string
+        targetReps:
+          type: integer
+        completedReps:
+          type: integer
+        durationMinutes:
+          type: integer
+        drillMethod:
+          type: string
+          nullable: true
+        progress:
+          type: string
+          enum: [planned, in_progress, completed]
+        notes:
+          type: string
+          nullable: true
+        date:
+          type: string
+          format: date
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, techniqueName, targetReps, completedReps, durationMinutes, progress, date, createdAt]
+
+    CreateFocusSession:
+      type: object
+      properties:
+        techniqueName:
+          type: string
+        targetReps:
+          type: integer
+        completedReps:
+          type: integer
+        durationMinutes:
+          type: integer
+        drillMethod:
+          type: string
+          nullable: true
+        progress:
+          type: string
+          enum: [planned, in_progress, completed]
+        notes:
+          type: string
+          nullable: true
+        date:
+          type: string
+          format: date
+      required: [techniqueName, targetReps, completedReps, durationMinutes, progress, date]
+
+    Stats:
+      type: object
+      properties:
+        totalSessions:
+          type: integer
+        sessionsThisWeek:
+          type: integer
+        sessionsThisMonth:
+          type: integer
+        sessionsThisYear:
+          type: integer
+        totalSparringRounds:
+          type: integer
+        avgSessionRating:
+          type: number
+          nullable: true
+        avgEnduranceRating:
+          type: number
+          nullable: true
+        upcomingCompetitions:
+          type: integer
+        totalCompetitions:
+          type: integer
+        totalCompetitionMatches:
+          type: integer
+        totalWins:
+          type: integer
+        totalLosses:
+          type: integer
+        totalFocusSessions:
+          type: integer
+      required: [totalSessions, sessionsThisWeek, sessionsThisMonth, sessionsThisYear, totalSparringRounds, upcomingCompetitions, totalCompetitions, totalCompetitionMatches, totalWins, totalLosses, totalFocusSessions]
