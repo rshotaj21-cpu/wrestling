@@ -1,39 +1,96 @@
 import { useState } from "react";
 import { useGetSessions, useCreateSession, useDeleteSession, useUpdateSession, Session } from "@workspace/api-client-react";
-import { Plus, Trash2, Dumbbell, Star, Calendar as CalendarIcon, Clock, Edit2 } from "lucide-react";
+import { Plus, Trash2, Dumbbell, Star, Calendar as CalendarIcon, Clock, Edit2, Zap } from "lucide-react";
 import { Dialog, Input, Textarea, Select, Button } from "@/components/ui/DialogComponents";
 import { formatDate } from "@/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 
+const SESSION_TYPE_META: Record<string, { label: string; color: string; border: string; badge: string }> = {
+  training:         { label: "Training",        color: "border-l-blue-500",   border: "border-l-4", badge: "bg-blue-500/10 text-blue-400 border-blue-500/20" },
+  drilling:         { label: "Drilling",         color: "border-l-indigo-500", border: "border-l-4", badge: "bg-indigo-500/10 text-indigo-400 border-indigo-500/20" },
+  competition_prep: { label: "Comp Prep",        color: "border-l-orange-500", border: "border-l-4", badge: "bg-orange-500/10 text-orange-400 border-orange-500/20" },
+  technique:        { label: "Technique",        color: "border-l-purple-500", border: "border-l-4", badge: "bg-purple-500/10 text-purple-400 border-purple-500/20" },
+};
+
+const RATING_COLORS = (r: number, max: number) => {
+  const pct = r / max;
+  if (pct >= 0.8) return "text-green-400";
+  if (pct >= 0.5) return "text-yellow-400";
+  return "text-orange-400";
+};
+
 export default function Sessions() {
   const { data: sessions, isLoading } = useGetSessions();
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [editSession, setEditSession] = useState<Session | null>(null);
+  const [filterType, setFilterType] = useState<string>("all");
+
+  const filtered = sessions?.filter(s => filterType === "all" || s.sessionType === filterType) || [];
+
+  const totalMinutes = sessions?.reduce((acc, s) => acc + s.durationMinutes, 0) || 0;
+  const totalHours = Math.round((totalMinutes / 60) * 10) / 10;
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-3xl font-display font-black uppercase italic">Training Log</h1>
-          <p className="text-muted-foreground text-sm">Track your progress and reflect on your sessions.</p>
+          <p className="text-muted-foreground text-sm">Track your progress and reflect on every session.</p>
         </div>
-        <Button onClick={() => setIsAddOpen(true)} className="w-full sm:w-auto">
+        <Button onClick={() => setIsAddOpen(true)} className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white">
           <Plus className="w-5 h-5 mr-2" /> Log Session
         </Button>
       </div>
 
-      {isLoading ? (
-        <div className="animate-pulse space-y-4">
-          {[1,2,3].map(i => <div key={i} className="h-32 bg-card rounded-2xl" />)}
+      {/* Summary bar */}
+      {sessions && sessions.length > 0 && (
+        <div className="grid grid-cols-3 gap-3">
+          <div className="bg-card border border-border/50 rounded-2xl p-3 text-center">
+            <div className="text-2xl font-display font-black text-blue-400">{sessions.length}</div>
+            <div className="text-[10px] font-bold uppercase text-muted-foreground mt-0.5">Total Sessions</div>
+          </div>
+          <div className="bg-card border border-border/50 rounded-2xl p-3 text-center">
+            <div className="text-2xl font-display font-black text-primary">{totalHours}h</div>
+            <div className="text-[10px] font-bold uppercase text-muted-foreground mt-0.5">Mat Time</div>
+          </div>
+          <div className="bg-card border border-border/50 rounded-2xl p-3 text-center">
+            <div className="text-2xl font-display font-black text-yellow-400">
+              {sessions.length > 0 ? Math.round(sessions.reduce((a,s) => a + s.rating, 0) / sessions.length * 10) / 10 : 0}/10
+            </div>
+            <div className="text-[10px] font-bold uppercase text-muted-foreground mt-0.5">Avg Rating</div>
+          </div>
         </div>
+      )}
+
+      {/* Filter tabs */}
+      <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+        {[
+          { value: "all", label: "All" },
+          { value: "training", label: "Training" },
+          { value: "drilling", label: "Drilling" },
+          { value: "competition_prep", label: "Comp Prep" },
+          { value: "technique", label: "Technique" },
+        ].map(opt => (
+          <button
+            key={opt.value}
+            onClick={() => setFilterType(opt.value)}
+            className={`whitespace-nowrap px-4 py-2 rounded-full text-sm font-bold transition-all ${filterType === opt.value ? "bg-foreground text-background" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
+          >
+            {opt.label}
+          </button>
+        ))}
+      </div>
+
+      {isLoading ? (
+        <div className="animate-pulse space-y-4">{[1,2,3].map(i => <div key={i} className="h-32 bg-card rounded-2xl" />)}</div>
       ) : (
         <div className="grid gap-4">
           <AnimatePresence>
-            {sessions?.map(session => (
+            {filtered.map(session => (
               <SessionCard key={session.id} session={session} onEdit={() => setEditSession(session)} />
             ))}
-            {sessions?.length === 0 && (
+            {filtered.length === 0 && (
               <div className="text-center py-12 text-muted-foreground bg-card/50 rounded-3xl border border-border/50 border-dashed">
                 <Dumbbell className="w-12 h-12 mx-auto mb-4 opacity-20" />
                 <p>No sessions logged yet. Get on the mat!</p>
@@ -52,6 +109,8 @@ export default function Sessions() {
 function SessionCard({ session, onEdit }: { session: Session; onEdit: () => void }) {
   const deleteMutation = useDeleteSession();
   const queryClient = useQueryClient();
+  const [expanded, setExpanded] = useState(false);
+  const meta = SESSION_TYPE_META[session.sessionType] || SESSION_TYPE_META.training;
 
   const handleDelete = () => {
     if (confirm("Delete this session?")) {
@@ -64,62 +123,88 @@ function SessionCard({ session, onEdit }: { session: Session; onEdit: () => void
     }
   };
 
-  const typeColors: Record<string, string> = {
-    training: "bg-blue-500/10 text-blue-400 border-blue-500/20",
-    drilling: "bg-purple-500/10 text-purple-400 border-purple-500/20",
-    competition_prep: "bg-orange-500/10 text-orange-400 border-orange-500/20",
-    technique: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-  };
+  const ratingPct = Math.round((session.rating / 10) * 100);
+  const ratingColor = RATING_COLORS(session.rating, 10);
 
   return (
     <motion.div
       layout
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.95 }}
-      className="bg-card border border-border/50 rounded-2xl p-5 hover:border-primary/30 transition-colors group relative overflow-hidden"
+      className={`bg-card border border-border/50 rounded-2xl overflow-hidden group hover:border-white/20 transition-all ${meta.border} ${meta.color}`}
     >
-      <div className="flex justify-between items-start mb-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className={`px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider border ${typeColors[session.sessionType] || ''}`}>
-              {session.sessionType.replace('_', ' ')}
-            </span>
-            <div className="flex text-yellow-500">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} className={`w-3.5 h-3.5 ${i < session.rating ? 'fill-current' : 'opacity-20'}`} />
-              ))}
+      <div className="p-5">
+        <div className="flex justify-between items-start mb-3">
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 mb-1 flex-wrap">
+              <span className={`px-2 py-0.5 rounded text-xs font-bold uppercase border ${meta.badge}`}>
+                {meta.label}
+              </span>
             </div>
+            <h3 className="text-xl font-bold">{session.title}</h3>
           </div>
-          <h3 className="text-xl font-bold">{session.title}</h3>
+          <div className="flex gap-1 ml-2 opacity-0 group-hover:opacity-100 transition-opacity">
+            <button onClick={onEdit} className="p-2 text-muted-foreground hover:text-foreground hover:bg-white/5 rounded-lg">
+              <Edit2 className="w-4 h-4" />
+            </button>
+            <button onClick={handleDelete} className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg">
+              <Trash2 className="w-4 h-4" />
+            </button>
+          </div>
         </div>
-        <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-          <button onClick={onEdit} className="p-2 text-muted-foreground hover:text-foreground hover:bg-white/5 rounded-lg transition-colors">
-            <Edit2 className="w-4 h-4" />
-          </button>
-          <button onClick={handleDelete} className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors">
-            <Trash2 className="w-4 h-4" />
-          </button>
+
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground mb-4">
+          <span className="flex items-center gap-1.5"><CalendarIcon className="w-4 h-4" /> {formatDate(session.date)}</span>
+          <span className="flex items-center gap-1.5"><Clock className="w-4 h-4" /> {session.durationMinutes} min</span>
         </div>
+
+        {/* Rating bar */}
+        <div className="mb-3">
+          <div className="flex justify-between items-center mb-1">
+            <span className="text-xs font-bold uppercase text-muted-foreground flex items-center gap-1">
+              <Star className="w-3 h-3" /> Session Rating
+            </span>
+            <span className={`text-sm font-black ${ratingColor}`}>{session.rating}/10</span>
+          </div>
+          <div className="h-2 bg-secondary/50 rounded-full overflow-hidden">
+            <motion.div
+              initial={{ width: 0 }}
+              animate={{ width: `${ratingPct}%` }}
+              transition={{ duration: 0.6, ease: "easeOut" }}
+              className={`h-full rounded-full ${session.rating >= 8 ? "bg-green-400" : session.rating >= 5 ? "bg-yellow-400" : "bg-orange-400"}`}
+            />
+          </div>
+        </div>
+
+        {(session.wentWell || session.needsWork || session.notes) && (
+          <button
+            onClick={() => setExpanded(!expanded)}
+            className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+          >
+            {expanded ? "▲ Hide details" : "▼ Show details"}
+          </button>
+        )}
       </div>
 
-      <div className="flex gap-4 text-sm text-muted-foreground mb-4">
-        <span className="flex items-center gap-1.5"><CalendarIcon className="w-4 h-4" /> {formatDate(session.date)}</span>
-        <span className="flex items-center gap-1.5"><Clock className="w-4 h-4" /> {session.durationMinutes} min</span>
-      </div>
-
-      {(session.wentWell || session.needsWork) && (
-        <div className="grid sm:grid-cols-2 gap-4 pt-4 border-t border-border/30">
+      {expanded && (
+        <div className="px-5 pb-5 grid sm:grid-cols-2 gap-3 border-t border-border/30 pt-4">
           {session.wentWell && (
-            <div>
-              <div className="text-xs font-bold text-emerald-400 uppercase mb-1">Went Well</div>
+            <div className="bg-emerald-500/5 border border-emerald-500/10 rounded-xl p-3">
+              <div className="text-xs font-bold text-emerald-400 uppercase mb-1">✓ Went Well</div>
               <p className="text-sm text-muted-foreground">{session.wentWell}</p>
             </div>
           )}
           {session.needsWork && (
-            <div>
-              <div className="text-xs font-bold text-orange-400 uppercase mb-1">Needs Work</div>
+            <div className="bg-orange-500/5 border border-orange-500/10 rounded-xl p-3">
+              <div className="text-xs font-bold text-orange-400 uppercase mb-1">⚠ Needs Work</div>
               <p className="text-sm text-muted-foreground">{session.needsWork}</p>
+            </div>
+          )}
+          {session.notes && (
+            <div className="sm:col-span-2 bg-secondary/30 rounded-xl p-3">
+              <div className="text-xs font-bold text-muted-foreground uppercase mb-1">Notes</div>
+              <p className="text-sm text-muted-foreground">{session.notes}</p>
             </div>
           )}
         </div>
@@ -133,7 +218,7 @@ function SessionDialog({ open, onOpenChange, existing }: { open: boolean; onOpen
     title: existing?.title || "",
     date: existing?.date || new Date().toISOString().split('T')[0],
     durationMinutes: existing?.durationMinutes || 90,
-    rating: existing?.rating || 3,
+    rating: existing?.rating || 7,
     sessionType: (existing?.sessionType || "training") as any,
     wentWell: existing?.wentWell || "",
     needsWork: existing?.needsWork || "",
@@ -169,9 +254,10 @@ function SessionDialog({ open, onOpenChange, existing }: { open: boolean; onOpen
       </div>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Title</label>
-          <Input required value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} placeholder="e.g. Open Mat, Takedown Drills" />
+          <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Session Title</label>
+          <Input required value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} placeholder="e.g. Open Mat, Takedown Drills, Comp Prep" />
         </div>
+
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Date</label>
@@ -182,37 +268,43 @@ function SessionDialog({ open, onOpenChange, existing }: { open: boolean; onOpen
             <Input type="number" required value={formData.durationMinutes} onChange={e => setFormData({...formData, durationMinutes: parseInt(e.target.value)})} />
           </div>
           <div>
-            <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Type</label>
+            <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Session Type</label>
             <Select
               value={formData.sessionType}
               onChange={v => setFormData({...formData, sessionType: v as any})}
               options={[
-                {label: 'Training', value: 'training'},
-                {label: 'Drilling', value: 'drilling'},
-                {label: 'Comp Prep', value: 'competition_prep'},
-                {label: 'Technique', value: 'technique'},
+                {label: '🔵 Training', value: 'training'},
+                {label: '🟣 Drilling', value: 'drilling'},
+                {label: '🟠 Comp Prep', value: 'competition_prep'},
+                {label: '🟣 Technique', value: 'technique'},
               ]}
             />
           </div>
           <div>
-            <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Rating</label>
+            <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Session Rating (1–10)</label>
             <Select
               value={formData.rating.toString()}
               onChange={v => setFormData({...formData, rating: parseInt(v)})}
-              options={['1','2','3','4','5'].map(n => ({label: `${n} Star${n === '1' ? '' : 's'}`, value: n}))}
+              options={Array.from({length: 10}, (_, i) => ({ label: `${i+1}/10`, value: String(i+1) }))}
             />
           </div>
         </div>
+
         <div>
           <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">What went well?</label>
-          <Textarea value={formData.wentWell} onChange={e => setFormData({...formData, wentWell: e.target.value})} placeholder="Hit my single leg setup perfectly..." />
+          <Textarea value={formData.wentWell} onChange={e => setFormData({...formData, wentWell: e.target.value})} placeholder="Techniques that clicked, conditioning felt strong..." />
         </div>
         <div>
           <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">What needs work?</label>
-          <Textarea value={formData.needsWork} onChange={e => setFormData({...formData, needsWork: e.target.value})} placeholder="Got stuck under bottom pressure..." />
+          <Textarea value={formData.needsWork} onChange={e => setFormData({...formData, needsWork: e.target.value})} placeholder="Got stuck on bottom, finish pressure needs work..." />
         </div>
-        <Button type="submit" className="w-full mt-2" disabled={isPending}>
-          {isPending ? "Saving..." : existing ? "Save Changes" : "Save Session"}
+        <div>
+          <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Notes</label>
+          <Textarea value={formData.notes} onChange={e => setFormData({...formData, notes: e.target.value})} placeholder="Additional notes, techniques drilled, partner observations..." />
+        </div>
+
+        <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white" disabled={isPending}>
+          {isPending ? "Saving..." : existing ? "Save Changes" : "Log Session"}
         </Button>
       </form>
     </Dialog>

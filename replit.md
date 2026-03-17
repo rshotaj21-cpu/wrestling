@@ -2,7 +2,7 @@
 
 ## Overview
 
-Freestyle Wrestling Notes - a personal training tracker app for freestyle wrestlers. Tracks training sessions, sparring, techniques, competitions (with wins/losses/match records), focus/drill sessions, and has a calendar view.
+Freestyle Wrestling Notes - a personal training tracker app for freestyle wrestlers. Tracks training sessions, sparring, techniques, competitions (with wins/losses/match records), focus/drill sessions, and has a calendar view and a full Stats analytics page.
 
 ## Stack
 

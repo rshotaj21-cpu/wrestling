@@ -9,14 +9,12 @@ import CalendarView from "@/pages/CalendarView";
 import Focus from "@/pages/Focus";
 import Competitions from "@/pages/Competitions";
 import OneOnOne from "@/pages/OneOnOne";
+import Stats from "@/pages/Stats";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
   defaultOptions: {
-    queries: {
-      refetchOnWindowFocus: false,
-      retry: false,
-    }
+    queries: { refetchOnWindowFocus: false, retry: false }
   }
 });
 
@@ -32,6 +30,7 @@ function Router() {
         <Route path="/focus" component={Focus} />
         <Route path="/competitions" component={Competitions} />
         <Route path="/one-on-one" component={OneOnOne} />
+        <Route path="/stats" component={Stats} />
         <Route component={NotFound} />
       </Switch>
     </Layout>
