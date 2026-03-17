@@ -140,7 +140,6 @@ export default function CalendarView() {
           </button>
         </div>
       </div>
-
       {/* Filter Pills */}
       <div className="flex gap-2 flex-wrap">
         {FILTER_OPTIONS.map(opt => {
@@ -162,7 +161,6 @@ export default function CalendarView() {
           );
         })}
       </div>
-
       {/* ─── MONTH VIEW ─── */}
       {viewMode === "month" && (
         <>
@@ -207,17 +205,15 @@ export default function CalendarView() {
                     }`}>
                       {format(day, 'd')}
                     </span>
-
                     {/* Checkmark for done days */}
                     {hasEvents && (
                       <CheckCircle2 className={`w-4 h-4 md:w-5 md:h-5 ${colors!.text} opacity-90`} strokeWidth={2.5} />
                     )}
-
                     {/* Multi-type dots at bottom */}
                     {hasEvents && uniqueTypes.length > 1 && (
                       <div className="flex gap-0.5 justify-center">
                         {uniqueTypes.slice(0, 4).map((type, i) => (
-                          <div key={i} className={`w-1.5 h-1.5 rounded-full bg-white/60`} />
+                          <div key={i} className="w-1.5 h-1.5 rounded-full bg-white/60 border-t-[2px] border-r-[2px] border-b-[2px] border-l-[2px] text-[#fafafa] rounded-tl-[37282705px] rounded-tr-[37282705px] rounded-br-[37282705px] rounded-bl-[37282705px]" />
                         ))}
                       </div>
                     )}
@@ -250,7 +246,6 @@ export default function CalendarView() {
           </div>
         </>
       )}
-
       {/* ─── YEAR VIEW ─── */}
       {viewMode === "year" && (
         <>
