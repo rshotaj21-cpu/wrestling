@@ -1,0 +1,218 @@
+4"}
+I want to build a personal Freestyle Wrestling training tracker app similar to the iOS app BJJ Notes, but redesigned as a modern sports performance dashboard. The app should be visually appealing, card-based, ADHD-friendly, and structured like a real athlete training app rather than a spreadsheet database.
+
+The app should use visual cards, progress bars, color coding, and simple navigation to make tracking wrestling development easy and motivating.
+
+Core Screens
+
+The app should contain the following main screens:
+
+Dashboard  
+Sessions  
+Sparring Analytics  
+Techniques  
+Competitions  
+Focus Techniques  
+Calendar  
+Stats
+
+Dashboard
+
+The dashboard should be the main home screen and show an overview of training progress.
+
+It should include cards for:
+
+Training Progress
+Example: 23 / 104 sessions completed
+Include a progress bar.
+
+Total Mat Time
+Example: 142 hours.
+
+Current Focus Technique
+Example:
+Blast Double
+42 / 100 reps completed
+Include a progress bar.
+
+Upcoming Competition
+Example:
+Solent Open
+Weight Class: 79kg
+Date: 15 Feb 2026
+
+Quick Action Buttons
+Log Training
+Log Sparring
+Log Competition
+
+Sessions Screen
+
+Training sessions should be displayed using visual cards instead of list rows.
+
+Each session card should show:
+
+Session Type
+Date
+Duration
+Session Rating
+Techniques Practiced
+Notes
+
+Use color indicators for session type:
+
+Training – Blue
+Sparring – Green
+Coaching – Purple
+
+Sparring Analytics Screen
+
+This screen tracks sparring performance.
+
+Each sparring session should include:
+
+Number of rounds
+Round duration
+Endurance rating
+Performance rating
+
+Ratings should appear as visual bars rather than plain numbers.
+
+The session should also track techniques used during sparring including attempts and successful executions.
+
+Techniques Screen
+
+This is the wrestling technique library.
+
+Each technique card should show:
+
+Technique Name
+Category (Neutral / Top / Bottom)
+Total Attempts
+Total Finishes
+Success Percentage
+
+Example:
+
+Blast Double
+Attempts: 63
+Finishes: 27
+Success Rate: 43%
+
+Include a progress bar representing success rate.
+
+Competitions Screen
+
+Competitions should appear as event cards.
+
+Each card should show:
+
+Competition Name
+Date
+Weight Class
+Placement
+
+Example:
+
+Solent Open
+15 Feb 2026
+79kg
+Gold Medal
+
+Matches within competitions should track:
+
+Win or Loss
+Method (Pin / Points / Technical Fall)
+
+Focus Techniques Screen
+
+This page tracks techniques currently being improved.
+
+Each focus card should show:
+
+Technique Name
+Goal Repetitions
+Completed Repetitions
+Progress Bar
+
+Example:
+
+Blast Double
+Goal: 100 reps
+Progress: 42 / 100
+
+Include strategy notes and drilling plans.
+
+Calendar Screen
+
+The calendar should clearly highlight days with activities using color blocks rather than small dots.
+
+Color coding:
+
+Training – Blue
+Sparring – Green
+Competition – Red
+Coaching – Purple
+
+Calendar views should include:
+
+Month view
+Year view
+Training heatmap
+
+Stats Screen
+
+This screen shows long-term performance metrics.
+
+Metrics should include:
+
+Total Training Sessions
+Total Mat Time
+Total Competitions
+Total Matches
+Total Wins
+Total Losses
+Total Medals
+
+Database Structure
+
+The app should use the following tables:
+
+Users
+Training Sessions
+Sparring Sessions
+Techniques
+Technique Usage
+Focus Techniques
+Competitions
+Matches
+
+Training Sessions should link to techniques and sparring data.
+
+Technique Usage should track attempts and finishes for analytics.
+
+Competitions should contain matches and results.
+
+Calculated Metrics
+
+The app should automatically calculate:
+
+Total Mat Time
+Technique Success Rate
+Session Completion Progress
+Win Rate
+Training Streak
+
+Design Style
+
+The app should feel like modern training apps such as Strava or Strong Workout Tracker.
+
+Use:
+
+Card-based layouts
+Progress bars
+Icons
+Clear spacing
+Minimal clutter
+
+The app should feel motivating and rewarding to use so logging wrestling sessions becomes quick and enjoyab
