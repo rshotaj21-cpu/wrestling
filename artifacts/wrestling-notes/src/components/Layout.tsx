@@ -1,11 +1,12 @@
 import { Link, useLocation } from "wouter";
-import { Home, Dumbbell, Swords, BookOpen, Calendar, Target, Trophy, Users, BarChart3 } from "lucide-react";
+import { Home, Dumbbell, Swords, BookOpen, Calendar, Target, Trophy, Users, BarChart3, Weight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
   { href: "/", label: "Home", icon: Home },
   { href: "/sessions", label: "Sessions", icon: Dumbbell },
   { href: "/sparring", label: "Sparring", icon: Swords },
+  { href: "/strength-conditioning", label: "S&C", icon: Weight },
   { href: "/techniques", label: "Library", icon: BookOpen },
   { href: "/focus", label: "Focus", icon: Target },
   { href: "/calendar", label: "Calendar", icon: Calendar },

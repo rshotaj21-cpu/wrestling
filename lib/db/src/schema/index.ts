@@ -5,3 +5,4 @@ export * from "./competitions";
 export * from "./focus";
 export * from "./oneOnOne";
 export * from "./settings";
+export * from "./strengthConditioning";

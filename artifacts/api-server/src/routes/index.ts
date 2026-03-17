@@ -8,6 +8,7 @@ import focusRouter from "./focus";
 import statsRouter from "./stats";
 import oneOnOneRouter from "./oneOnOne";
 import settingsRouter from "./settings";
+import strengthConditioningRouter from "./strengthConditioning";
 
 const router: IRouter = Router();
 
@@ -20,5 +21,6 @@ router.use(focusRouter);
 router.use(statsRouter);
 router.use(oneOnOneRouter);
 router.use(settingsRouter);
+router.use(strengthConditioningRouter);
 
 export default router;

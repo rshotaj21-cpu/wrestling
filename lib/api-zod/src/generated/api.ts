@@ -581,6 +581,7 @@ export const GetStatsResponse = zod.object({
   sessionsThisYear: zod.number(),
   totalSparringRounds: zod.number(),
   avgSessionRating: zod.number().nullish(),
+  avgSessionLengthMinutes: zod.number().nullish(),
   avgEnduranceRating: zod.number().nullish(),
   upcomingCompetitions: zod.number(),
   totalCompetitions: zod.number(),
@@ -591,4 +592,100 @@ export const GetStatsResponse = zod.object({
   totalMatTimeHours: zod.number(),
   oneOnOneCount: zod.number(),
   weeklySessionsTarget: zod.number(),
+  currentStreak: zod.number(),
+  totalScSessions: zod.number(),
+  totalScTimeHours: zod.number(),
+});
+
+export const GetStrengthConditioningSessionsResponseItem = zod.object({
+  id: zod.number(),
+  date: zod.date(),
+  sessionType: zod.enum(["strength", "power", "conditioning", "mixed"]),
+  sessionFocus: zod.string(),
+  durationMinutes: zod.number(),
+  rpe: zod.number(),
+  exercises: zod.string().nullish(),
+  conditioningType: zod.string().nullish(),
+  conditioningDetails: zod.string().nullish(),
+  conditioningEffort: zod.number().nullish(),
+  wentWell: zod.string().nullish(),
+  needsWork: zod.string().nullish(),
+  notes: zod.string().nullish(),
+});
+export const GetStrengthConditioningSessionsResponse = zod.array(
+  GetStrengthConditioningSessionsResponseItem,
+);
+
+export const CreateStrengthConditioningSessionBody = zod.object({
+  date: zod.date(),
+  sessionType: zod.enum(["strength", "power", "conditioning", "mixed"]),
+  sessionFocus: zod.string(),
+  durationMinutes: zod.number(),
+  rpe: zod.number(),
+  exercises: zod.string().nullish(),
+  conditioningType: zod.string().nullish(),
+  conditioningDetails: zod.string().nullish(),
+  conditioningEffort: zod.number().nullish(),
+  wentWell: zod.string().nullish(),
+  needsWork: zod.string().nullish(),
+  notes: zod.string().nullish(),
+});
+
+export const GetStrengthConditioningSessionParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetStrengthConditioningSessionResponse = zod.object({
+  id: zod.number(),
+  date: zod.date(),
+  sessionType: zod.enum(["strength", "power", "conditioning", "mixed"]),
+  sessionFocus: zod.string(),
+  durationMinutes: zod.number(),
+  rpe: zod.number(),
+  exercises: zod.string().nullish(),
+  conditioningType: zod.string().nullish(),
+  conditioningDetails: zod.string().nullish(),
+  conditioningEffort: zod.number().nullish(),
+  wentWell: zod.string().nullish(),
+  needsWork: zod.string().nullish(),
+  notes: zod.string().nullish(),
+});
+
+export const UpdateStrengthConditioningSessionParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateStrengthConditioningSessionBody = zod.object({
+  date: zod.date(),
+  sessionType: zod.enum(["strength", "power", "conditioning", "mixed"]),
+  sessionFocus: zod.string(),
+  durationMinutes: zod.number(),
+  rpe: zod.number(),
+  exercises: zod.string().nullish(),
+  conditioningType: zod.string().nullish(),
+  conditioningDetails: zod.string().nullish(),
+  conditioningEffort: zod.number().nullish(),
+  wentWell: zod.string().nullish(),
+  needsWork: zod.string().nullish(),
+  notes: zod.string().nullish(),
+});
+
+export const UpdateStrengthConditioningSessionResponse = zod.object({
+  id: zod.number(),
+  date: zod.date(),
+  sessionType: zod.enum(["strength", "power", "conditioning", "mixed"]),
+  sessionFocus: zod.string(),
+  durationMinutes: zod.number(),
+  rpe: zod.number(),
+  exercises: zod.string().nullish(),
+  conditioningType: zod.string().nullish(),
+  conditioningDetails: zod.string().nullish(),
+  conditioningEffort: zod.number().nullish(),
+  wentWell: zod.string().nullish(),
+  needsWork: zod.string().nullish(),
+  notes: zod.string().nullish(),
+});
+
+export const DeleteStrengthConditioningSessionParams = zod.object({
+  id: zod.coerce.number(),
 });

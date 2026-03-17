@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
-import { sessionsTable, sparringTable, competitionsTable, focusTable, oneOnOneTable, settingsTable } from "@workspace/db/schema";
+import { sessionsTable, sparringTable, competitionsTable, focusTable, oneOnOneTable, settingsTable, strengthConditioningTable } from "@workspace/db/schema";
 import { eq, gte, sql, sum, asc } from "drizzle-orm";
 
 const router: IRouter = Router();
@@ -34,14 +34,20 @@ router.get("/stats", async (_req, res) => {
 
     const [focusResult] = await db.select({ count: sql<number>`count(*)` }).from(focusTable);
 
-    // Mat time: sum of all session durations + sparring time + 1-2-1 time
+    // Mat time
     const [sessionMatTime] = await db.select({ total: sum(sessionsTable.durationMinutes) }).from(sessionsTable);
     const [sparringMatTime] = await db.select({ total: sql<number>`sum(${sparringTable.rounds} * ${sparringTable.roundDurationSeconds} / 60)` }).from(sparringTable);
     const [oneOnOneResult] = await db.select({ count: sql<number>`count(*)` }).from(oneOnOneTable);
     const [oneOnOneMatTime] = await db.select({ total: sum(oneOnOneTable.durationMinutes) }).from(oneOnOneTable);
 
+    // S&C stats
+    const [scCountResult] = await db.select({ count: sql<number>`count(*)` }).from(strengthConditioningTable);
+    const [scMatTimeResult] = await db.select({ total: sum(strengthConditioningTable.durationMinutes) }).from(strengthConditioningTable);
+
     const totalMinutes = (Number(sessionMatTime.total) || 0) + (Number(sparringMatTime.total) || 0) + (Number(oneOnOneMatTime.total) || 0);
     const totalMatTimeHours = Math.round((totalMinutes / 60) * 10) / 10;
+    const totalScMinutes = Number(scMatTimeResult.total) || 0;
+    const totalScTimeHours = Math.round((totalScMinutes / 60) * 10) / 10;
 
     // Calculate current weekly streak
     const allSessionDates = await db
@@ -49,7 +55,6 @@ router.get("/stats", async (_req, res) => {
       .from(sessionsTable)
       .orderBy(asc(sessionsTable.date));
 
-    // Get unique weeks that have sessions (ISO week: year-week)
     const weeksWithSessions = new Set<string>();
     for (const row of allSessionDates) {
       const d = new Date(row.date + "T00:00:00");
@@ -58,7 +63,6 @@ router.get("/stats", async (_req, res) => {
       weeksWithSessions.add(`${yr}-${weekNum}`);
     }
 
-    // Sort weeks descending and count consecutive streak
     const currentWeek = getISOWeek(now);
     const currentYear = now.getFullYear();
     let streak = 0;
@@ -68,10 +72,10 @@ router.get("/stats", async (_req, res) => {
       streak++;
       checkWeek--;
       if (checkWeek < 1) { checkWeek = 52; checkYear--; }
-      if (streak > 200) break; // safety
+      if (streak > 200) break;
     }
 
-    // Get user settings for weekly target
+    // Get user settings
     const settingsRows = await db.select().from(settingsTable);
     const weeklyTarget = settingsRows.length > 0 ? settingsRows[0].weeklySessionsTarget : 3;
 
@@ -94,6 +98,8 @@ router.get("/stats", async (_req, res) => {
       oneOnOneCount: Number(oneOnOneResult.count) || 0,
       weeklySessionsTarget: weeklyTarget,
       currentStreak: streak,
+      totalScSessions: Number(scCountResult.count) || 0,
+      totalScTimeHours,
     });
   } catch (e) {
     console.error(e);

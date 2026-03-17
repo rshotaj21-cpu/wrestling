@@ -13,6 +13,7 @@ export interface Stats {
   sessionsThisYear: number;
   totalSparringRounds: number;
   avgSessionRating?: number | null;
+  avgSessionLengthMinutes?: number | null;
   avgEnduranceRating?: number | null;
   upcomingCompetitions: number;
   totalCompetitions: number;
@@ -23,4 +24,7 @@ export interface Stats {
   totalMatTimeHours: number;
   oneOnOneCount: number;
   weeklySessionsTarget: number;
+  currentStreak: number;
+  totalScSessions: number;
+  totalScTimeHours: number;
 }

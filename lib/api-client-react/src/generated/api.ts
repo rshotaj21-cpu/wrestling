@@ -23,6 +23,7 @@ import type {
   CreateOneOnOneSession,
   CreateSession,
   CreateSparringSession,
+  CreateStrengthConditioningSession,
   CreateTechnique,
   FocusSession,
   GetSessionsParams,
@@ -31,6 +32,7 @@ import type {
   Session,
   SparringSession,
   Stats,
+  StrengthConditioningSession,
   Technique,
   UserSettings,
 } from "./api.schemas";
@@ -2425,3 +2427,417 @@ export function useGetStats<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+export const getGetStrengthConditioningSessionsUrl = () => {
+  return `/api/strength-conditioning`;
+};
+
+export const getStrengthConditioningSessions = async (
+  options?: RequestInit,
+): Promise<StrengthConditioningSession[]> => {
+  return customFetch<StrengthConditioningSession[]>(
+    getGetStrengthConditioningSessionsUrl(),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetStrengthConditioningSessionsQueryKey = () => {
+  return [`/api/strength-conditioning`] as const;
+};
+
+export const getGetStrengthConditioningSessionsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getStrengthConditioningSessions>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getStrengthConditioningSessions>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetStrengthConditioningSessionsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getStrengthConditioningSessions>>
+  > = ({ signal }) =>
+    getStrengthConditioningSessions({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getStrengthConditioningSessions>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetStrengthConditioningSessionsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getStrengthConditioningSessions>>
+>;
+export type GetStrengthConditioningSessionsQueryError = ErrorType<unknown>;
+
+export function useGetStrengthConditioningSessions<
+  TData = Awaited<ReturnType<typeof getStrengthConditioningSessions>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getStrengthConditioningSessions>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetStrengthConditioningSessionsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getCreateStrengthConditioningSessionUrl = () => {
+  return `/api/strength-conditioning`;
+};
+
+export const createStrengthConditioningSession = async (
+  createStrengthConditioningSession: CreateStrengthConditioningSession,
+  options?: RequestInit,
+): Promise<StrengthConditioningSession> => {
+  return customFetch<StrengthConditioningSession>(
+    getCreateStrengthConditioningSessionUrl(),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(createStrengthConditioningSession),
+    },
+  );
+};
+
+export const getCreateStrengthConditioningSessionMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createStrengthConditioningSession>>,
+    TError,
+    { data: BodyType<CreateStrengthConditioningSession> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createStrengthConditioningSession>>,
+  TError,
+  { data: BodyType<CreateStrengthConditioningSession> },
+  TContext
+> => {
+  const mutationKey = ["createStrengthConditioningSession"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createStrengthConditioningSession>>,
+    { data: BodyType<CreateStrengthConditioningSession> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createStrengthConditioningSession(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateStrengthConditioningSessionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createStrengthConditioningSession>>
+>;
+export type CreateStrengthConditioningSessionMutationBody =
+  BodyType<CreateStrengthConditioningSession>;
+export type CreateStrengthConditioningSessionMutationError = ErrorType<unknown>;
+
+export const useCreateStrengthConditioningSession = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createStrengthConditioningSession>>,
+    TError,
+    { data: BodyType<CreateStrengthConditioningSession> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createStrengthConditioningSession>>,
+  TError,
+  { data: BodyType<CreateStrengthConditioningSession> },
+  TContext
+> => {
+  return useMutation(
+    getCreateStrengthConditioningSessionMutationOptions(options),
+  );
+};
+
+export const getGetStrengthConditioningSessionUrl = (id: number) => {
+  return `/api/strength-conditioning/${id}`;
+};
+
+export const getStrengthConditioningSession = async (
+  id: number,
+  options?: RequestInit,
+): Promise<StrengthConditioningSession> => {
+  return customFetch<StrengthConditioningSession>(
+    getGetStrengthConditioningSessionUrl(id),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetStrengthConditioningSessionQueryKey = (id: number) => {
+  return [`/api/strength-conditioning/${id}`] as const;
+};
+
+export const getGetStrengthConditioningSessionQueryOptions = <
+  TData = Awaited<ReturnType<typeof getStrengthConditioningSession>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getStrengthConditioningSession>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetStrengthConditioningSessionQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getStrengthConditioningSession>>
+  > = ({ signal }) =>
+    getStrengthConditioningSession(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getStrengthConditioningSession>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetStrengthConditioningSessionQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getStrengthConditioningSession>>
+>;
+export type GetStrengthConditioningSessionQueryError = ErrorType<unknown>;
+
+export function useGetStrengthConditioningSession<
+  TData = Awaited<ReturnType<typeof getStrengthConditioningSession>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getStrengthConditioningSession>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetStrengthConditioningSessionQueryOptions(
+    id,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getUpdateStrengthConditioningSessionUrl = (id: number) => {
+  return `/api/strength-conditioning/${id}`;
+};
+
+export const updateStrengthConditioningSession = async (
+  id: number,
+  createStrengthConditioningSession: CreateStrengthConditioningSession,
+  options?: RequestInit,
+): Promise<StrengthConditioningSession> => {
+  return customFetch<StrengthConditioningSession>(
+    getUpdateStrengthConditioningSessionUrl(id),
+    {
+      ...options,
+      method: "PUT",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(createStrengthConditioningSession),
+    },
+  );
+};
+
+export const getUpdateStrengthConditioningSessionMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateStrengthConditioningSession>>,
+    TError,
+    { id: number; data: BodyType<CreateStrengthConditioningSession> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateStrengthConditioningSession>>,
+  TError,
+  { id: number; data: BodyType<CreateStrengthConditioningSession> },
+  TContext
+> => {
+  const mutationKey = ["updateStrengthConditioningSession"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateStrengthConditioningSession>>,
+    { id: number; data: BodyType<CreateStrengthConditioningSession> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateStrengthConditioningSession(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateStrengthConditioningSessionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateStrengthConditioningSession>>
+>;
+export type UpdateStrengthConditioningSessionMutationBody =
+  BodyType<CreateStrengthConditioningSession>;
+export type UpdateStrengthConditioningSessionMutationError = ErrorType<unknown>;
+
+export const useUpdateStrengthConditioningSession = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateStrengthConditioningSession>>,
+    TError,
+    { id: number; data: BodyType<CreateStrengthConditioningSession> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateStrengthConditioningSession>>,
+  TError,
+  { id: number; data: BodyType<CreateStrengthConditioningSession> },
+  TContext
+> => {
+  return useMutation(
+    getUpdateStrengthConditioningSessionMutationOptions(options),
+  );
+};
+
+export const getDeleteStrengthConditioningSessionUrl = (id: number) => {
+  return `/api/strength-conditioning/${id}`;
+};
+
+export const deleteStrengthConditioningSession = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteStrengthConditioningSessionUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteStrengthConditioningSessionMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteStrengthConditioningSession>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteStrengthConditioningSession>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteStrengthConditioningSession"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteStrengthConditioningSession>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteStrengthConditioningSession(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteStrengthConditioningSessionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteStrengthConditioningSession>>
+>;
+
+export type DeleteStrengthConditioningSessionMutationError = ErrorType<unknown>;
+
+export const useDeleteStrengthConditioningSession = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteStrengthConditioningSession>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteStrengthConditioningSession>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(
+    getDeleteStrengthConditioningSessionMutationOptions(options),
+  );
+};

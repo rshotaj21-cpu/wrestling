@@ -14,6 +14,7 @@ tags:
   - name: focus
   - name: oneOnOne
   - name: settings
+  - name: strengthConditioning
 paths:
   /healthz:
     get:
@@ -510,6 +511,85 @@ paths:
               schema:
                 $ref: "#/components/schemas/Stats"
 
+  /strength-conditioning:
+    get:
+      operationId: getStrengthConditioningSessions
+      tags: [strengthConditioning]
+      responses:
+        "200":
+          description: List of S&C sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StrengthConditioningSession"
+    post:
+      operationId: createStrengthConditioningSession
+      tags: [strengthConditioning]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateStrengthConditioningSession"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StrengthConditioningSession"
+
+  /strength-conditioning/{id}:
+    get:
+      operationId: getStrengthConditioningSession
+      tags: [strengthConditioning]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: S&C session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StrengthConditioningSession"
+    put:
+      operationId: updateStrengthConditioningSession
+      tags: [strengthConditioning]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateStrengthConditioningSession"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StrengthConditioningSession"
+    delete:
+      operationId: deleteStrengthConditioningSession
+      tags: [strengthConditioning]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
 components:
   schemas:
     HealthStatus:
@@ -938,6 +1018,9 @@ components:
         avgSessionRating:
           type: number
           nullable: true
+        avgSessionLengthMinutes:
+          type: integer
+          nullable: true
         avgEnduranceRating:
           type: number
           nullable: true
@@ -959,4 +1042,88 @@ components:
           type: integer
         weeklySessionsTarget:
           type: integer
-      required: [totalSessions, sessionsThisWeek, sessionsThisMonth, sessionsThisYear, totalSparringRounds, upcomingCompetitions, totalCompetitions, totalCompetitionMatches, totalWins, totalLosses, totalFocusSessions, totalMatTimeHours, oneOnOneCount, weeklySessionsTarget]
+        currentStreak:
+          type: integer
+        totalScSessions:
+          type: integer
+        totalScTimeHours:
+          type: number
+      required: [totalSessions, sessionsThisWeek, sessionsThisMonth, sessionsThisYear, totalSparringRounds, upcomingCompetitions, totalCompetitions, totalCompetitionMatches, totalWins, totalLosses, totalFocusSessions, totalMatTimeHours, oneOnOneCount, weeklySessionsTarget, currentStreak, totalScSessions, totalScTimeHours]
+
+    StrengthConditioningSession:
+      type: object
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+          format: date
+        sessionType:
+          type: string
+          enum: [strength, power, conditioning, mixed]
+        sessionFocus:
+          type: string
+        durationMinutes:
+          type: integer
+        rpe:
+          type: integer
+        exercises:
+          type: string
+          nullable: true
+        conditioningType:
+          type: string
+          nullable: true
+        conditioningDetails:
+          type: string
+          nullable: true
+        conditioningEffort:
+          type: integer
+          nullable: true
+        wentWell:
+          type: string
+          nullable: true
+        needsWork:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+      required: [id, date, sessionType, sessionFocus, durationMinutes, rpe]
+
+    CreateStrengthConditioningSession:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        sessionType:
+          type: string
+          enum: [strength, power, conditioning, mixed]
+        sessionFocus:
+          type: string
+        durationMinutes:
+          type: integer
+        rpe:
+          type: integer
+        exercises:
+          type: string
+          nullable: true
+        conditioningType:
+          type: string
+          nullable: true
+        conditioningDetails:
+          type: string
+          nullable: true
+        conditioningEffort:
+          type: integer
+          nullable: true
+        wentWell:
+          type: string
+          nullable: true
+        needsWork:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+      required: [date, sessionType, sessionFocus, durationMinutes, rpe]

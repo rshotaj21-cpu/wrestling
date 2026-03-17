@@ -298,6 +298,7 @@ export interface Stats {
   sessionsThisYear: number;
   totalSparringRounds: number;
   avgSessionRating?: number | null;
+  avgSessionLengthMinutes?: number | null;
   avgEnduranceRating?: number | null;
   upcomingCompetitions: number;
   totalCompetitions: number;
@@ -308,6 +309,60 @@ export interface Stats {
   totalMatTimeHours: number;
   oneOnOneCount: number;
   weeklySessionsTarget: number;
+  currentStreak: number;
+  totalScSessions: number;
+  totalScTimeHours: number;
+}
+
+export type StrengthConditioningSessionSessionType =
+  (typeof StrengthConditioningSessionSessionType)[keyof typeof StrengthConditioningSessionSessionType];
+
+export const StrengthConditioningSessionSessionType = {
+  strength: "strength",
+  power: "power",
+  conditioning: "conditioning",
+  mixed: "mixed",
+} as const;
+
+export interface StrengthConditioningSession {
+  id: number;
+  date: string;
+  sessionType: StrengthConditioningSessionSessionType;
+  sessionFocus: string;
+  durationMinutes: number;
+  rpe: number;
+  exercises?: string | null;
+  conditioningType?: string | null;
+  conditioningDetails?: string | null;
+  conditioningEffort?: number | null;
+  wentWell?: string | null;
+  needsWork?: string | null;
+  notes?: string | null;
+}
+
+export type CreateStrengthConditioningSessionSessionType =
+  (typeof CreateStrengthConditioningSessionSessionType)[keyof typeof CreateStrengthConditioningSessionSessionType];
+
+export const CreateStrengthConditioningSessionSessionType = {
+  strength: "strength",
+  power: "power",
+  conditioning: "conditioning",
+  mixed: "mixed",
+} as const;
+
+export interface CreateStrengthConditioningSession {
+  date: string;
+  sessionType: CreateStrengthConditioningSessionSessionType;
+  sessionFocus: string;
+  durationMinutes: number;
+  rpe: number;
+  exercises?: string | null;
+  conditioningType?: string | null;
+  conditioningDetails?: string | null;
+  conditioningEffort?: number | null;
+  wentWell?: string | null;
+  needsWork?: string | null;
+  notes?: string | null;
 }
 
 export type GetSessionsParams = {
