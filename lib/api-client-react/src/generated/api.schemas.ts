@@ -287,8 +287,18 @@ export interface CreateOneOnOneSession {
   notes?: string | null;
 }
 
+export type UserSettingsGoalType =
+  (typeof UserSettingsGoalType)[keyof typeof UserSettingsGoalType];
+
+export const UserSettingsGoalType = {
+  weekly: "weekly",
+  monthly: "monthly",
+} as const;
+
 export interface UserSettings {
   weeklySessionsTarget: number;
+  monthlySessionGoal: number;
+  goalType: UserSettingsGoalType;
 }
 
 export interface Stats {
@@ -363,6 +373,103 @@ export interface CreateStrengthConditioningSession {
   wentWell?: string | null;
   needsWork?: string | null;
   notes?: string | null;
+}
+
+export type GameTreeEntryCategory =
+  (typeof GameTreeEntryCategory)[keyof typeof GameTreeEntryCategory];
+
+export const GameTreeEntryCategory = {
+  offense: "offense",
+  defense: "defense",
+  scramble: "scramble",
+  setups: "setups",
+} as const;
+
+export interface GameTreeEntry {
+  id: number;
+  primaryTechnique: string;
+  opponentReaction: string;
+  counter: string;
+  followUp?: string | null;
+  notes?: string | null;
+  category: GameTreeEntryCategory;
+  createdAt: string;
+}
+
+export type CreateGameTreeEntryCategory =
+  (typeof CreateGameTreeEntryCategory)[keyof typeof CreateGameTreeEntryCategory];
+
+export const CreateGameTreeEntryCategory = {
+  offense: "offense",
+  defense: "defense",
+  scramble: "scramble",
+  setups: "setups",
+} as const;
+
+export interface CreateGameTreeEntry {
+  primaryTechnique: string;
+  opponentReaction: string;
+  counter: string;
+  followUp?: string | null;
+  notes?: string | null;
+  category: CreateGameTreeEntryCategory;
+}
+
+export type GoalCategory = (typeof GoalCategory)[keyof typeof GoalCategory];
+
+export const GoalCategory = {
+  performance: "performance",
+  competition: "competition",
+  technique: "technique",
+  mindset: "mindset",
+  physical: "physical",
+  other: "other",
+} as const;
+
+export interface Goal {
+  id: number;
+  year: number;
+  title: string;
+  description?: string | null;
+  category: GoalCategory;
+  completed: boolean;
+  targetDate?: string | null;
+  createdAt: string;
+}
+
+export type CreateGoalCategory =
+  (typeof CreateGoalCategory)[keyof typeof CreateGoalCategory];
+
+export const CreateGoalCategory = {
+  performance: "performance",
+  competition: "competition",
+  technique: "technique",
+  mindset: "mindset",
+  physical: "physical",
+  other: "other",
+} as const;
+
+export interface CreateGoal {
+  year: number;
+  title: string;
+  description?: string | null;
+  category: CreateGoalCategory;
+  completed: boolean;
+  targetDate?: string | null;
+}
+
+export interface GratitudeEntry {
+  id: number;
+  date: string;
+  entry: string;
+  mood?: number | null;
+  createdAt: string;
+}
+
+export interface CreateGratitudeEntry {
+  date: string;
+  entry: string;
+  mood?: number | null;
 }
 
 export type GetSessionsParams = {

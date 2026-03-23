@@ -15,6 +15,9 @@ tags:
   - name: oneOnOne
   - name: settings
   - name: strengthConditioning
+  - name: gameTree
+  - name: goals
+  - name: gratitude
 paths:
   /healthz:
     get:
@@ -590,6 +593,198 @@ paths:
         "204":
           description: Deleted
 
+  /game-tree:
+    get:
+      operationId: getGameTree
+      tags: [gameTree]
+      responses:
+        "200":
+          description: List of game tree entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GameTreeEntry"
+    post:
+      operationId: createGameTreeEntry
+      tags: [gameTree]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateGameTreeEntry"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameTreeEntry"
+
+  /game-tree/{id}:
+    put:
+      operationId: updateGameTreeEntry
+      tags: [gameTree]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateGameTreeEntry"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameTreeEntry"
+    delete:
+      operationId: deleteGameTreeEntry
+      tags: [gameTree]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
+  /goals:
+    get:
+      operationId: getGoals
+      tags: [goals]
+      responses:
+        "200":
+          description: List of goals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Goal"
+    post:
+      operationId: createGoal
+      tags: [goals]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateGoal"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Goal"
+
+  /goals/{id}:
+    put:
+      operationId: updateGoal
+      tags: [goals]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateGoal"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Goal"
+    delete:
+      operationId: deleteGoal
+      tags: [goals]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
+  /gratitude:
+    get:
+      operationId: getGratitude
+      tags: [gratitude]
+      responses:
+        "200":
+          description: List of gratitude entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GratitudeEntry"
+    post:
+      operationId: createGratitudeEntry
+      tags: [gratitude]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateGratitudeEntry"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GratitudeEntry"
+
+  /gratitude/{id}:
+    put:
+      operationId: updateGratitudeEntry
+      tags: [gratitude]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateGratitudeEntry"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GratitudeEntry"
+    delete:
+      operationId: deleteGratitudeEntry
+      tags: [gratitude]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
 components:
   schemas:
     HealthStatus:
@@ -1000,7 +1195,12 @@ components:
       properties:
         weeklySessionsTarget:
           type: integer
-      required: [weeklySessionsTarget]
+        monthlySessionGoal:
+          type: integer
+        goalType:
+          type: string
+          enum: [weekly, monthly]
+      required: [weeklySessionsTarget, monthlySessionGoal, goalType]
 
     Stats:
       type: object
@@ -1127,3 +1327,126 @@ components:
           type: string
           nullable: true
       required: [date, sessionType, sessionFocus, durationMinutes, rpe]
+
+    GameTreeEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        primaryTechnique:
+          type: string
+        opponentReaction:
+          type: string
+        counter:
+          type: string
+        followUp:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        category:
+          type: string
+          enum: [offense, defense, scramble, setups]
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, primaryTechnique, opponentReaction, counter, category, createdAt]
+
+    CreateGameTreeEntry:
+      type: object
+      properties:
+        primaryTechnique:
+          type: string
+        opponentReaction:
+          type: string
+        counter:
+          type: string
+        followUp:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        category:
+          type: string
+          enum: [offense, defense, scramble, setups]
+      required: [primaryTechnique, opponentReaction, counter, category]
+
+    Goal:
+      type: object
+      properties:
+        id:
+          type: integer
+        year:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        category:
+          type: string
+          enum: [performance, competition, technique, mindset, physical, other]
+        completed:
+          type: boolean
+        targetDate:
+          type: string
+          format: date
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, year, title, category, completed, createdAt]
+
+    CreateGoal:
+      type: object
+      properties:
+        year:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        category:
+          type: string
+          enum: [performance, competition, technique, mindset, physical, other]
+        completed:
+          type: boolean
+        targetDate:
+          type: string
+          format: date
+          nullable: true
+      required: [year, title, category, completed]
+
+    GratitudeEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+          format: date
+        entry:
+          type: string
+        mood:
+          type: integer
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, date, entry, createdAt]
+
+    CreateGratitudeEntry:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        entry:
+          type: string
+        mood:
+          type: integer
+          nullable: true
+      required: [date, entry]

@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Home, Dumbbell, Swords, BookOpen, Calendar, Target, Trophy, Users, BarChart3, Weight } from "lucide-react";
+import { Home, Dumbbell, Swords, BookOpen, Calendar, Target, Trophy, Users, BarChart3, Weight, Network, Heart } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
@@ -9,6 +9,8 @@ const navItems = [
   { href: "/strength-conditioning", label: "S&C", icon: Weight },
   { href: "/techniques", label: "Library", icon: BookOpen },
   { href: "/focus", label: "Focus", icon: Target },
+  { href: "/game-tree", label: "Systems", icon: Network },
+  { href: "/goals", label: "Goals", icon: Heart },
   { href: "/calendar", label: "Calendar", icon: Calendar },
   { href: "/competitions", label: "Comps", icon: Trophy },
   { href: "/one-on-one", label: "1-2-1", icon: Users },

@@ -9,6 +9,8 @@ import statsRouter from "./stats";
 import oneOnOneRouter from "./oneOnOne";
 import settingsRouter from "./settings";
 import strengthConditioningRouter from "./strengthConditioning";
+import gameTreeRouter from "./gameTree";
+import goalsGratitudeRouter from "./goalsGratitude";
 
 const router: IRouter = Router();
 
@@ -22,5 +24,7 @@ router.use(statsRouter);
 router.use(oneOnOneRouter);
 router.use(settingsRouter);
 router.use(strengthConditioningRouter);
+router.use(gameTreeRouter);
+router.use(goalsGratitudeRouter);
 
 export default router;

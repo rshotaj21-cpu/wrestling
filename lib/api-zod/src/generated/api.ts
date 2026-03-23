@@ -564,14 +564,20 @@ export const DeleteOneOnOneSessionParams = zod.object({
 
 export const GetSettingsResponse = zod.object({
   weeklySessionsTarget: zod.number(),
+  monthlySessionGoal: zod.number(),
+  goalType: zod.enum(["weekly", "monthly"]),
 });
 
 export const UpdateSettingsBody = zod.object({
   weeklySessionsTarget: zod.number(),
+  monthlySessionGoal: zod.number(),
+  goalType: zod.enum(["weekly", "monthly"]),
 });
 
 export const UpdateSettingsResponse = zod.object({
   weeklySessionsTarget: zod.number(),
+  monthlySessionGoal: zod.number(),
+  goalType: zod.enum(["weekly", "monthly"]),
 });
 
 export const GetStatsResponse = zod.object({
@@ -687,5 +693,168 @@ export const UpdateStrengthConditioningSessionResponse = zod.object({
 });
 
 export const DeleteStrengthConditioningSessionParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetGameTreeResponseItem = zod.object({
+  id: zod.number(),
+  primaryTechnique: zod.string(),
+  opponentReaction: zod.string(),
+  counter: zod.string(),
+  followUp: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  category: zod.enum(["offense", "defense", "scramble", "setups"]),
+  createdAt: zod.date(),
+});
+export const GetGameTreeResponse = zod.array(GetGameTreeResponseItem);
+
+export const CreateGameTreeEntryBody = zod.object({
+  primaryTechnique: zod.string(),
+  opponentReaction: zod.string(),
+  counter: zod.string(),
+  followUp: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  category: zod.enum(["offense", "defense", "scramble", "setups"]),
+});
+
+export const UpdateGameTreeEntryParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateGameTreeEntryBody = zod.object({
+  primaryTechnique: zod.string(),
+  opponentReaction: zod.string(),
+  counter: zod.string(),
+  followUp: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  category: zod.enum(["offense", "defense", "scramble", "setups"]),
+});
+
+export const UpdateGameTreeEntryResponse = zod.object({
+  id: zod.number(),
+  primaryTechnique: zod.string(),
+  opponentReaction: zod.string(),
+  counter: zod.string(),
+  followUp: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  category: zod.enum(["offense", "defense", "scramble", "setups"]),
+  createdAt: zod.date(),
+});
+
+export const DeleteGameTreeEntryParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetGoalsResponseItem = zod.object({
+  id: zod.number(),
+  year: zod.number(),
+  title: zod.string(),
+  description: zod.string().nullish(),
+  category: zod.enum([
+    "performance",
+    "competition",
+    "technique",
+    "mindset",
+    "physical",
+    "other",
+  ]),
+  completed: zod.boolean(),
+  targetDate: zod.date().nullish(),
+  createdAt: zod.date(),
+});
+export const GetGoalsResponse = zod.array(GetGoalsResponseItem);
+
+export const CreateGoalBody = zod.object({
+  year: zod.number(),
+  title: zod.string(),
+  description: zod.string().nullish(),
+  category: zod.enum([
+    "performance",
+    "competition",
+    "technique",
+    "mindset",
+    "physical",
+    "other",
+  ]),
+  completed: zod.boolean(),
+  targetDate: zod.date().nullish(),
+});
+
+export const UpdateGoalParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateGoalBody = zod.object({
+  year: zod.number(),
+  title: zod.string(),
+  description: zod.string().nullish(),
+  category: zod.enum([
+    "performance",
+    "competition",
+    "technique",
+    "mindset",
+    "physical",
+    "other",
+  ]),
+  completed: zod.boolean(),
+  targetDate: zod.date().nullish(),
+});
+
+export const UpdateGoalResponse = zod.object({
+  id: zod.number(),
+  year: zod.number(),
+  title: zod.string(),
+  description: zod.string().nullish(),
+  category: zod.enum([
+    "performance",
+    "competition",
+    "technique",
+    "mindset",
+    "physical",
+    "other",
+  ]),
+  completed: zod.boolean(),
+  targetDate: zod.date().nullish(),
+  createdAt: zod.date(),
+});
+
+export const DeleteGoalParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetGratitudeResponseItem = zod.object({
+  id: zod.number(),
+  date: zod.date(),
+  entry: zod.string(),
+  mood: zod.number().nullish(),
+  createdAt: zod.date(),
+});
+export const GetGratitudeResponse = zod.array(GetGratitudeResponseItem);
+
+export const CreateGratitudeEntryBody = zod.object({
+  date: zod.date(),
+  entry: zod.string(),
+  mood: zod.number().nullish(),
+});
+
+export const UpdateGratitudeEntryParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateGratitudeEntryBody = zod.object({
+  date: zod.date(),
+  entry: zod.string(),
+  mood: zod.number().nullish(),
+});
+
+export const UpdateGratitudeEntryResponse = zod.object({
+  id: zod.number(),
+  date: zod.date(),
+  entry: zod.string(),
+  mood: zod.number().nullish(),
+  createdAt: zod.date(),
+});
+
+export const DeleteGratitudeEntryParams = zod.object({
   id: zod.coerce.number(),
 });

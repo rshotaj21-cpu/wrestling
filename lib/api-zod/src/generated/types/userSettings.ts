@@ -5,7 +5,10 @@
  * Freestyle Wrestling Notes API
  * OpenAPI spec version: 0.1.0
  */
+import type { UserSettingsGoalType } from "./userSettingsGoalType";
 
 export interface UserSettings {
   weeklySessionsTarget: number;
+  monthlySessionGoal: number;
+  goalType: UserSettingsGoalType;
 }

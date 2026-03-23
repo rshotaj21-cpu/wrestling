@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useGetStats, useGetSessions, useGetCompetitions, useUpdateSettings } from "@workspace/api-client-react";
-import { Activity, Trophy, Swords, Calendar as CalendarIcon, ArrowRight, Flame, Clock, Users, Star, Target, Dumbbell, ChevronDown, ChevronUp, Settings, BarChart3 } from "lucide-react";
+import { useGetStats, useGetSessions, useGetCompetitions, useGetSettings, useUpdateSettings } from "@workspace/api-client-react";
+import { Activity, Trophy, Swords, ArrowRight, Flame, Clock, Users, Target, Dumbbell, ChevronDown, ChevronUp, Settings, BarChart3, Weight, Network, Heart, CheckCircle2, Circle } from "lucide-react";
 import { Link } from "wouter";
 import { formatDate } from "@/lib/utils";
 import { motion } from "framer-motion";
@@ -18,8 +18,11 @@ export default function Dashboard() {
   const { data: stats } = useGetStats();
   const { data: sessions } = useGetSessions();
   const { data: competitions } = useGetCompetitions();
+  const { data: settings } = useGetSettings();
   const [showTargetEdit, setShowTargetEdit] = useState(false);
-  const [targetInput, setTargetInput] = useState("");
+  const [weeklyInput, setWeeklyInput] = useState("");
+  const [monthlyGoalInput, setMonthlyGoalInput] = useState("");
+  const [goalTypeInput, setGoalTypeInput] = useState<"weekly" | "monthly">("monthly");
   const updateSettings = useUpdateSettings();
   const queryClient = useQueryClient();
 
@@ -27,10 +30,19 @@ export default function Dashboard() {
   const upcomingComps = competitions?.filter(c => c.status === 'upcoming').slice(0, 2) || [];
   const completedComps = competitions?.filter(c => c.status === 'completed' && c.placement) || [];
 
-  const weeklyTarget = stats?.weeklySessionsTarget || 3;
+  const weeklyTarget = settings?.weeklySessionsTarget || stats?.weeklySessionsTarget || 3;
+  const monthlyGoal = settings?.monthlySessionGoal || 10;
+  const goalType = settings?.goalType || "monthly";
   const yearTarget = weeklyTarget * 52;
   const yearDone = stats?.sessionsThisYear || 0;
   const yearProgress = Math.min(100, Math.round((yearDone / yearTarget) * 100));
+
+  const thisMonthSessions = stats?.sessionsThisMonth || 0;
+  const thisWeekSessions = stats?.sessionsThisWeek || 0;
+  const currentGoalDone = goalType === "monthly" ? thisMonthSessions : thisWeekSessions;
+  const currentGoalTotal = goalType === "monthly" ? monthlyGoal : weeklyTarget;
+  const goalProgress = Math.min(100, Math.round((currentGoalDone / currentGoalTotal) * 100));
+  const goalMet = currentGoalDone >= currentGoalTotal;
 
   const medalCounts = completedComps.reduce((acc, c) => {
     if (c.placement && PLACEMENT_META[c.placement]) {
@@ -39,12 +51,23 @@ export default function Dashboard() {
     return acc;
   }, {} as Record<string, number>);
 
-  const handleSaveTarget = () => {
-    const val = parseInt(targetInput);
-    if (val > 0) {
-      updateSettings.mutate({ data: { weeklySessionsTarget: val } }, {
+  const handleOpenEdit = () => {
+    setWeeklyInput(String(weeklyTarget));
+    setMonthlyGoalInput(String(monthlyGoal));
+    setGoalTypeInput(goalType as "weekly" | "monthly");
+    setShowTargetEdit(!showTargetEdit);
+  };
+
+  const handleSaveTargets = () => {
+    const w = parseInt(weeklyInput);
+    const m = parseInt(monthlyGoalInput);
+    if (w > 0 && m > 0) {
+      updateSettings.mutate({
+        data: { weeklySessionsTarget: w, monthlySessionGoal: m, goalType: goalTypeInput }
+      }, {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
+          queryClient.invalidateQueries({ queryKey: ["/api/settings"] });
           setShowTargetEdit(false);
         }
       });
@@ -64,29 +87,127 @@ export default function Dashboard() {
           <div className="absolute inset-0 bg-gradient-to-t from-card via-card/80 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-r from-card via-card/50 to-transparent" />
         </div>
-        <div className="relative z-10 p-6 md:p-10 flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
-          <div>
-            <div className="flex items-center gap-2 text-primary font-bold tracking-wider uppercase text-sm mb-2">
-              <Flame className="w-4 h-4" />
-              {(stats?.currentStreak || 0) > 0
-                ? `${stats?.currentStreak} week streak 🔥`
-                : "Keep the streak alive"
-              }
+        <div className="relative z-10 p-6 md:p-10">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-6">
+            <div>
+              <div className="flex items-center gap-2 text-primary font-bold tracking-wider uppercase text-sm mb-2">
+                <Flame className="w-4 h-4" />
+                {(stats?.currentStreak || 0) > 0
+                  ? `${stats?.currentStreak} week streak 🔥`
+                  : "Keep the streak alive"
+                }
+              </div>
+              <h1 className="text-4xl md:text-5xl font-display font-black text-white uppercase italic">
+                Grind <span className="text-primary">Harder.</span>
+              </h1>
+              <p className="text-muted-foreground mt-2 max-w-md">
+                {thisMonthSessions} sessions this month · {stats?.totalMatTimeHours || 0}h total mat time.
+              </p>
             </div>
-            <h1 className="text-4xl md:text-5xl font-display font-black text-white uppercase italic">
-              Grind <span className="text-primary">Harder.</span>
-            </h1>
-            <p className="text-muted-foreground mt-2 max-w-md">
-              {stats?.sessionsThisMonth || 0} sessions this month · {stats?.totalMatTimeHours || 0}h total mat time.
-            </p>
           </div>
-          <Link href="/sessions">
-            <div className="px-6 py-3 bg-primary text-primary-foreground font-bold rounded-xl flex items-center gap-2 hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20 cursor-pointer">
-              Log Session <ArrowRight className="w-5 h-5" />
-            </div>
-          </Link>
+
+          {/* Quick Action Buttons */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {[
+              { href: "/sessions", label: "Log Training", icon: Dumbbell, color: "bg-orange-600 hover:bg-orange-700" },
+              { href: "/sparring", label: "Log Sparring", icon: Swords, color: "bg-green-700 hover:bg-green-800" },
+              { href: "/strength-conditioning", label: "Log S&C", icon: Weight, color: "bg-blue-700 hover:bg-blue-800" },
+              { href: "/competitions", label: "Log Competition", icon: Trophy, color: "bg-yellow-600 hover:bg-yellow-700" },
+            ].map(({ href, label, icon: Icon, color }) => (
+              <Link key={href} href={href}>
+                <div className={`${color} text-white rounded-xl p-3 flex items-center gap-2 text-xs font-bold cursor-pointer transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0`}>
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span className="leading-tight">{label}</span>
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
       </motion.div>
+
+      {/* Monthly/Weekly Goal Progress */}
+      <div className="bg-card border border-border/50 rounded-2xl p-5">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            <div className={`p-1.5 rounded-lg ${goalMet ? "bg-emerald-500/10" : "bg-primary/10"}`}>
+              {goalMet ? <CheckCircle2 className="w-5 h-5 text-emerald-400" /> : <Target className="w-5 h-5 text-primary" />}
+            </div>
+            <div>
+              <span className="font-bold">{goalType === "monthly" ? "Monthly" : "Weekly"} Goal</span>
+              {goalMet && <span className="ml-2 text-xs font-bold text-emerald-400 bg-emerald-400/10 px-2 py-0.5 rounded-full">✓ Hit it!</span>}
+            </div>
+          </div>
+          <button
+            onClick={handleOpenEdit}
+            className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors px-2 py-1 rounded-lg hover:bg-white/5"
+          >
+            <Settings className="w-3 h-3" />
+            {showTargetEdit ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+          </button>
+        </div>
+
+        {showTargetEdit && (
+          <div className="mb-4 p-3 bg-secondary/30 rounded-xl space-y-3">
+            <div className="flex gap-3 items-center">
+              <span className="text-xs text-muted-foreground whitespace-nowrap w-28">Goal type:</span>
+              <div className="flex gap-2">
+                {(["weekly", "monthly"] as const).map(t => (
+                  <button key={t} onClick={() => setGoalTypeInput(t)}
+                    className={`px-3 py-1 rounded-full text-xs font-bold capitalize transition-all ${goalTypeInput === t ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}>
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex gap-3 items-center">
+              <span className="text-xs text-muted-foreground whitespace-nowrap w-28">
+                {goalTypeInput === "monthly" ? "Monthly goal:" : "Weekly target:"}
+              </span>
+              <input type="number" min="1" max="60"
+                value={goalTypeInput === "monthly" ? monthlyGoalInput : weeklyInput}
+                onChange={e => goalTypeInput === "monthly" ? setMonthlyGoalInput(e.target.value) : setWeeklyInput(e.target.value)}
+                className="w-16 bg-background border border-border rounded-lg px-2 py-1 text-sm font-bold text-center"
+              />
+              <span className="text-xs text-muted-foreground">sessions</span>
+            </div>
+            <div className="flex gap-3 items-center">
+              <span className="text-xs text-muted-foreground whitespace-nowrap w-28">Weekly target:</span>
+              <input type="number" min="1" max="14"
+                value={weeklyInput}
+                onChange={e => setWeeklyInput(e.target.value)}
+                className="w-16 bg-background border border-border rounded-lg px-2 py-1 text-sm font-bold text-center"
+              />
+              <span className="text-xs text-muted-foreground">sessions/week</span>
+            </div>
+            <button onClick={handleSaveTargets} className="w-full py-1.5 bg-primary text-primary-foreground text-sm font-bold rounded-lg hover:bg-primary/90">
+              Save Goals
+            </button>
+          </div>
+        )}
+
+        <div className="flex items-end justify-between mb-2">
+          <div>
+            <span className={`text-5xl font-display font-black ${goalMet ? "text-emerald-400" : "text-primary"}`}>{currentGoalDone}</span>
+            <span className="text-xl font-bold text-muted-foreground">/{currentGoalTotal}</span>
+          </div>
+          <span className={`text-sm font-bold ${goalMet ? "text-emerald-400" : "text-muted-foreground"}`}>{goalProgress}%</span>
+        </div>
+        <div className="w-full h-4 bg-secondary/50 rounded-full overflow-hidden">
+          <motion.div
+            initial={{ width: 0 }}
+            animate={{ width: `${goalProgress}%` }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+            className={`h-full rounded-full ${goalMet ? "bg-emerald-400" : "bg-primary"}`}
+          />
+        </div>
+        <p className="text-xs text-muted-foreground mt-2">
+          {goalType === "monthly"
+            ? `${currentGoalDone} of ${currentGoalTotal} sessions this month`
+            : `${currentGoalDone} of ${currentGoalTotal} sessions this week`
+          }
+          {goalMet && " — Goal smashed! 🔥"}
+        </p>
+      </div>
 
       {/* Stats Grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -98,32 +219,10 @@ export default function Dashboard() {
 
       {/* Annual Session Tracker */}
       <div className="bg-card border border-border/50 rounded-2xl p-5">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2">
-            <Target className="w-5 h-5 text-primary" />
-            <span className="font-bold">Annual Session Target</span>
-          </div>
-          <button
-            onClick={() => { setShowTargetEdit(!showTargetEdit); setTargetInput(String(weeklyTarget)); }}
-            className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors px-2 py-1 rounded-lg hover:bg-white/5"
-          >
-            <Settings className="w-3 h-3" /> {showTargetEdit ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-          </button>
+        <div className="flex items-center gap-2 mb-4">
+          <Target className="w-5 h-5 text-primary" />
+          <span className="font-bold">Annual Session Target</span>
         </div>
-
-        {showTargetEdit && (
-          <div className="flex items-center gap-3 mb-4 p-3 bg-secondary/30 rounded-xl">
-            <span className="text-sm text-muted-foreground whitespace-nowrap">Sessions/week:</span>
-            <input
-              type="number" min="1" max="14"
-              value={targetInput}
-              onChange={e => setTargetInput(e.target.value)}
-              className="w-20 bg-background border border-border rounded-lg px-3 py-1.5 text-sm font-bold text-center"
-            />
-            <button onClick={handleSaveTarget} className="px-3 py-1.5 bg-primary text-primary-foreground text-sm font-bold rounded-lg hover:bg-primary/90">Save</button>
-          </div>
-        )}
-
         <div className="flex items-end justify-between mb-2">
           <div>
             <span className="text-4xl font-display font-black text-primary">{yearDone}</span>
@@ -139,7 +238,7 @@ export default function Dashboard() {
             className="h-full bg-primary rounded-full"
           />
         </div>
-        <p className="text-xs text-muted-foreground mt-2">{weeklyTarget} sessions/week × 52 weeks = {yearTarget} target</p>
+        <p className="text-xs text-muted-foreground mt-2">{weeklyTarget} sessions/week = {yearTarget} target</p>
       </div>
 
       {/* Competition Record */}
@@ -244,21 +343,23 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Quick link to stats */}
-      <Link href="/stats">
-        <div className="bg-card border border-border/50 rounded-2xl p-4 flex items-center justify-between hover:border-primary/40 transition-colors cursor-pointer group">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-primary/10 rounded-xl">
-              <BarChart3 className="w-5 h-5 text-primary" />
+      {/* Quick nav row */}
+      <div className="grid grid-cols-3 gap-3">
+        {[
+          { href: "/stats", icon: BarChart3, label: "Performance Stats", color: "text-primary bg-primary/10" },
+          { href: "/game-tree", icon: Network, label: "Game Tree", color: "text-purple-400 bg-purple-500/10" },
+          { href: "/goals", icon: Heart, label: "Goals & Gratitude", color: "text-rose-400 bg-rose-500/10" },
+        ].map(({ href, icon: Icon, label, color }) => (
+          <Link key={href} href={href}>
+            <div className="bg-card border border-border/50 rounded-2xl p-4 flex flex-col items-center gap-2 hover:border-white/10 transition-colors cursor-pointer group text-center">
+              <div className={`p-2 rounded-xl ${color.split(' ')[1]}`}>
+                <Icon className={`w-5 h-5 ${color.split(' ')[0]}`} />
+              </div>
+              <div className="text-xs font-bold text-muted-foreground group-hover:text-foreground transition-colors leading-tight">{label}</div>
             </div>
-            <div>
-              <div className="font-bold text-sm">Full Performance Stats</div>
-              <div className="text-xs text-muted-foreground">Techniques, competition analytics & training heatmap</div>
-            </div>
-          </div>
-          <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-        </div>
-      </Link>
+          </Link>
+        ))}
+      </div>
     </div>
   );
 }
