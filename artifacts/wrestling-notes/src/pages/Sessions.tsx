@@ -1,6 +1,10 @@
 import { useState } from "react";
-import { useGetSessions, useCreateSession, useDeleteSession, useUpdateSession, useGetSparringSessions, useUpdateSparringSession, Session, SparringSession } from "@workspace/api-client-react";
-import { Plus, Trash2, Dumbbell, Star, Calendar as CalendarIcon, Clock, Edit2, Swords, Link2, ChevronDown, ChevronUp } from "lucide-react";
+import {
+  useGetSessions, useCreateSession, useDeleteSession, useUpdateSession,
+  useGetSparringSessions, useCreateSparringSession, useUpdateSparringSession,
+  Session, SparringSession
+} from "@workspace/api-client-react";
+import { Plus, Trash2, Dumbbell, Star, Calendar as CalendarIcon, Clock, Edit2, Swords, ChevronDown, ChevronUp, Link2 } from "lucide-react";
 import { Dialog, Input, Textarea, Select, Button } from "@/components/ui/DialogComponents";
 import { formatDate } from "@/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
@@ -139,12 +143,10 @@ function SessionCard({ session, onEdit }: { session: Session; onEdit: () => void
         <div className="flex justify-between items-start mb-3">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1 flex-wrap">
-              <span className={`px-2 py-0.5 rounded text-xs font-bold uppercase border ${meta.badge}`}>
-                {meta.label}
-              </span>
+              <span className={`px-2 py-0.5 rounded text-xs font-bold uppercase border ${meta.badge}`}>{meta.label}</span>
               {linkedSparring.length > 0 && (
                 <span className="px-2 py-0.5 rounded text-xs font-bold border bg-green-500/10 text-green-400 border-green-500/20 flex items-center gap-1">
-                  <Swords className="w-3 h-3" /> {linkedSparring.length} sparring linked
+                  <Swords className="w-3 h-3" /> {linkedSparring.length} sparring
                 </span>
               )}
             </div>
@@ -167,9 +169,7 @@ function SessionCard({ session, onEdit }: { session: Session; onEdit: () => void
 
         <div className="mb-3">
           <div className="flex justify-between items-center mb-1">
-            <span className="text-xs font-bold uppercase text-muted-foreground flex items-center gap-1">
-              <Star className="w-3 h-3" /> Session Rating
-            </span>
+            <span className="text-xs font-bold uppercase text-muted-foreground flex items-center gap-1"><Star className="w-3 h-3" /> Session Rating</span>
             <span className={`text-sm font-black ${ratingColor}`}>{session.rating}/10</span>
           </div>
           <div className="h-2 bg-secondary/50 rounded-full overflow-hidden">
@@ -217,7 +217,6 @@ function SessionCard({ session, onEdit }: { session: Session; onEdit: () => void
               <p className="text-sm text-muted-foreground">{session.notes}</p>
             </div>
           )}
-
           {linkedSparring.length > 0 && (
             <div className="bg-green-500/5 border border-green-500/15 rounded-xl p-3">
               <div className="text-xs font-bold text-green-400 uppercase mb-2 flex items-center gap-1.5">
@@ -229,17 +228,12 @@ function SessionCard({ session, onEdit }: { session: Session; onEdit: () => void
                   return (
                     <div key={s.id} className="flex items-center justify-between text-sm">
                       <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-lg bg-green-500/15 border border-green-500/20 flex items-center justify-center text-green-400 font-black text-xs">
-                          {s.rounds}
-                        </div>
-                        <div>
-                          <span className="font-bold text-foreground">{s.rounds} rounds</span>
-                          <span className="text-muted-foreground ml-1.5 text-xs">× {s.roundDurationSeconds / 60}min</span>
-                        </div>
+                        <div className="w-7 h-7 rounded-lg bg-green-500/15 border border-green-500/20 flex items-center justify-center text-green-400 font-black text-xs">{s.rounds}</div>
+                        <span className="font-bold">{s.rounds} rounds × {s.roundDurationSeconds / 60}min</span>
                       </div>
-                      <div className="flex items-center gap-2 text-muted-foreground text-xs">
-                        <span>{totalMin}min total</span>
-                        <span className="text-green-400 font-bold">Endurance: {s.enduranceRating}/5</span>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <span>{totalMin}min</span>
+                        <span className="text-green-400 font-bold">E: {s.enduranceRating}/5</span>
                       </div>
                     </div>
                   );
@@ -252,6 +246,16 @@ function SessionCard({ session, onEdit }: { session: Session; onEdit: () => void
     </motion.div>
   );
 }
+
+const EMPTY_SPARRING = {
+  enabled: false,
+  rounds: 5,
+  minutesPerRound: 5,
+  enduranceRating: 3,
+  roundsRating: 3,
+  wentWell: "",
+  needsWork: "",
+};
 
 function SessionDialog({ open, onOpenChange, existing }: {
   open: boolean;
@@ -275,9 +279,12 @@ function SessionDialog({ open, onOpenChange, existing }: {
     new Set(currentlyLinked.map(s => s.id))
   );
   const [showSparringPicker, setShowSparringPicker] = useState(currentlyLinked.length > 0);
+  const [inlineSparring, setInlineSparring] = useState(EMPTY_SPARRING);
+  const [showCreateSparring, setShowCreateSparring] = useState(false);
 
   const createMutation = useCreateSession();
   const updateMutation = useUpdateSession();
+  const createSparringMutation = useCreateSparringSession();
   const updateSparringMutation = useUpdateSparringSession();
   const queryClient = useQueryClient();
 
@@ -296,7 +303,6 @@ function SessionDialog({ open, onOpenChange, existing }: {
   const linkSparring = async (sessionId: number) => {
     const prevLinkedIds = new Set(currentlyLinked.map(s => s.id));
     const allSparringData = allSparring || [];
-
     const toLink = allSparringData.filter(s => selectedSparringIds.has(s.id));
     const toUnlink = allSparringData.filter(s => prevLinkedIds.has(s.id) && !selectedSparringIds.has(s.id));
 
@@ -310,25 +316,45 @@ function SessionDialog({ open, onOpenChange, existing }: {
         data: { date: s.date, rounds: s.rounds, roundDurationSeconds: s.roundDurationSeconds, enduranceRating: s.enduranceRating, roundsRating: s.roundsRating, sessionId: null, wentWell: s.wentWell || null, needsWork: s.needsWork || null, notes: s.notes || null }
       })),
     ]);
-
-    queryClient.invalidateQueries({ queryKey: ["/api/sparring"] });
-    queryClient.invalidateQueries({ queryKey: ["/api/sessions"] });
-    queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    let sessionId: number;
+
     if (existing) {
       const updated = await updateMutation.mutateAsync({ id: existing.id, data: formData });
-      await linkSparring(updated.id);
+      sessionId = updated.id;
     } else {
       const created = await createMutation.mutateAsync({ data: formData });
-      await linkSparring(created.id);
+      sessionId = created.id;
     }
+
+    await linkSparring(sessionId);
+
+    if (showCreateSparring && inlineSparring.rounds > 0) {
+      await createSparringMutation.mutateAsync({
+        data: {
+          date: formData.date,
+          rounds: inlineSparring.rounds,
+          roundDurationSeconds: inlineSparring.minutesPerRound * 60,
+          enduranceRating: inlineSparring.enduranceRating,
+          roundsRating: inlineSparring.roundsRating,
+          sessionId,
+          wentWell: inlineSparring.wentWell || null,
+          needsWork: inlineSparring.needsWork || null,
+          notes: null,
+        }
+      });
+    }
+
+    queryClient.invalidateQueries({ queryKey: ["/api/sparring"] });
+    queryClient.invalidateQueries({ queryKey: ["/api/sessions"] });
+    queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
     onOpenChange(false);
   };
 
-  const isPending = createMutation.isPending || updateMutation.isPending;
+  const isPending = createMutation.isPending || updateMutation.isPending || createSparringMutation.isPending;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -387,18 +413,82 @@ function SessionDialog({ open, onOpenChange, existing }: {
           <Textarea value={formData.notes} onChange={e => setFormData({ ...formData, notes: e.target.value })} placeholder="Additional notes, techniques drilled, partner observations..." />
         </div>
 
-        {/* Sparring link section */}
+        {/* CREATE new sparring inline */}
         <div className="border border-green-500/20 rounded-xl overflow-hidden">
           <button
             type="button"
-            onClick={() => setShowSparringPicker(!showSparringPicker)}
+            onClick={() => setShowCreateSparring(!showCreateSparring)}
             className="w-full flex items-center justify-between p-3 bg-green-500/5 hover:bg-green-500/10 transition-colors"
           >
             <div className="flex items-center gap-2 text-green-400 font-bold text-sm">
               <Swords className="w-4 h-4" />
-              Link Sparring Sessions
+              {showCreateSparring ? "Creating sparring session" : "Log sparring in this session"}
+              {showCreateSparring && <span className="bg-green-500 text-white text-[10px] px-1.5 py-0.5 rounded font-bold">ON</span>}
+            </div>
+            {showCreateSparring ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
+          </button>
+
+          {showCreateSparring && (
+            <div className="p-3 space-y-3 border-t border-green-500/15">
+              <p className="text-xs text-green-400/70">A sparring log will be created and auto-linked to this session.</p>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[10px] font-bold text-muted-foreground uppercase mb-1 block">Rounds</label>
+                  <Input type="number" min="1" value={inlineSparring.rounds}
+                    onChange={e => setInlineSparring({ ...inlineSparring, rounds: parseInt(e.target.value) || 1 })} />
+                </div>
+                <div>
+                  <label className="text-[10px] font-bold text-muted-foreground uppercase mb-1 block">Min per Round</label>
+                  <Input type="number" min="1" value={inlineSparring.minutesPerRound}
+                    onChange={e => setInlineSparring({ ...inlineSparring, minutesPerRound: parseInt(e.target.value) || 1 })} />
+                </div>
+              </div>
+              <div className="space-y-3">
+                <div>
+                  <div className="flex justify-between mb-1">
+                    <label className="text-[10px] font-bold text-muted-foreground uppercase">Endurance (1–5)</label>
+                    <span className="text-xs font-black text-green-400">{inlineSparring.enduranceRating}/5</span>
+                  </div>
+                  <input type="range" min="1" max="5" value={inlineSparring.enduranceRating}
+                    onChange={e => setInlineSparring({ ...inlineSparring, enduranceRating: parseInt(e.target.value) })}
+                    className="w-full accent-green-500" />
+                  <div className="flex justify-between text-[10px] text-muted-foreground"><span>Gassed</span><span>Iron lungs</span></div>
+                </div>
+                <div>
+                  <div className="flex justify-between mb-1">
+                    <label className="text-[10px] font-bold text-muted-foreground uppercase">Performance (1–5)</label>
+                    <span className="text-xs font-black text-blue-400">{inlineSparring.roundsRating}/5</span>
+                  </div>
+                  <input type="range" min="1" max="5" value={inlineSparring.roundsRating}
+                    onChange={e => setInlineSparring({ ...inlineSparring, roundsRating: parseInt(e.target.value) })}
+                    className="w-full accent-blue-500" />
+                  <div className="flex justify-between text-[10px] text-muted-foreground"><span>Rough</span><span>Dominant</span></div>
+                </div>
+              </div>
+              <div>
+                <label className="text-[10px] font-bold text-muted-foreground uppercase mb-1 block">What worked?</label>
+                <Textarea value={inlineSparring.wentWell} onChange={e => setInlineSparring({ ...inlineSparring, wentWell: e.target.value })} placeholder="Shots were sharp..." />
+              </div>
+              <div>
+                <label className="text-[10px] font-bold text-muted-foreground uppercase mb-1 block">What got exposed?</label>
+                <Textarea value={inlineSparring.needsWork} onChange={e => setInlineSparring({ ...inlineSparring, needsWork: e.target.value })} placeholder="Got caught on..." />
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* LINK existing sparring */}
+        <div className="border border-border/40 rounded-xl overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setShowSparringPicker(!showSparringPicker)}
+            className="w-full flex items-center justify-between p-3 bg-secondary/30 hover:bg-secondary/50 transition-colors"
+          >
+            <div className="flex items-center gap-2 text-muted-foreground font-bold text-sm">
+              <Link2 className="w-4 h-4" />
+              Link existing sparring sessions
               {selectedSparringIds.size > 0 && (
-                <span className="bg-green-500/20 text-green-300 text-xs px-2 py-0.5 rounded-full font-bold">
+                <span className="bg-green-500/20 text-green-400 text-xs px-2 py-0.5 rounded-full font-bold">
                   {selectedSparringIds.size} selected
                 </span>
               )}
@@ -407,11 +497,10 @@ function SessionDialog({ open, onOpenChange, existing }: {
           </button>
 
           {showSparringPicker && (
-            <div className="p-3 space-y-3 max-h-52 overflow-y-auto">
-              {allSparring && allSparring.length === 0 && (
+            <div className="p-3 space-y-2 max-h-44 overflow-y-auto border-t border-border/30">
+              {(!allSparring || allSparring.length === 0) && (
                 <p className="text-sm text-muted-foreground text-center py-2">No sparring sessions logged yet.</p>
               )}
-
               {sameDateSparring.length > 0 && (
                 <div>
                   <p className="text-[10px] font-bold text-green-400 uppercase mb-1.5">Same Date (Suggested)</p>
@@ -422,7 +511,6 @@ function SessionDialog({ open, onOpenChange, existing }: {
                   </div>
                 </div>
               )}
-
               {otherSparring.length > 0 && (
                 <div>
                   {sameDateSparring.length > 0 && <p className="text-[10px] font-bold text-muted-foreground uppercase mb-1.5 mt-2">Other Dates</p>}
@@ -451,11 +539,7 @@ function SparringPickerRow({ sparring, selected, onToggle }: { sparring: Sparrin
     <button
       type="button"
       onClick={onToggle}
-      className={`w-full flex items-center gap-3 p-2.5 rounded-lg border transition-all text-left ${
-        selected
-          ? "bg-green-500/10 border-green-500/30 text-foreground"
-          : "bg-secondary/30 border-border/50 text-muted-foreground hover:border-green-500/20 hover:text-foreground"
-      }`}
+      className={`w-full flex items-center gap-3 p-2.5 rounded-lg border transition-all text-left ${selected ? "bg-green-500/10 border-green-500/30 text-foreground" : "bg-secondary/30 border-border/50 text-muted-foreground hover:border-green-500/20 hover:text-foreground"}`}
     >
       <div className={`w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 transition-all ${selected ? "bg-green-500 border-green-500" : "border-border/50"}`}>
         {selected && <span className="text-white text-[10px] font-black">✓</span>}

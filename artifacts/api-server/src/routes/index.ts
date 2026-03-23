@@ -11,6 +11,8 @@ import settingsRouter from "./settings";
 import strengthConditioningRouter from "./strengthConditioning";
 import gameTreeRouter from "./gameTree";
 import goalsGratitudeRouter from "./goalsGratitude";
+import scProgramsRouter from "./scPrograms";
+import systemsGenerateRouter from "./systemsGenerate";
 
 const router: IRouter = Router();
 
@@ -26,5 +28,7 @@ router.use(settingsRouter);
 router.use(strengthConditioningRouter);
 router.use(gameTreeRouter);
 router.use(goalsGratitudeRouter);
+router.use(scProgramsRouter);
+router.use(systemsGenerateRouter);
 
 export default router;

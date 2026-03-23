@@ -24,6 +24,7 @@ import type {
   CreateGoal,
   CreateGratitudeEntry,
   CreateOneOnOneSession,
+  CreateScProgram,
   CreateSession,
   CreateSparringSession,
   CreateStrengthConditioningSession,
@@ -35,6 +36,7 @@ import type {
   GratitudeEntry,
   HealthStatus,
   OneOnOneSession,
+  ScProgram,
   Session,
   SparringSession,
   Stats,
@@ -3757,4 +3759,336 @@ export const useDeleteGratitudeEntry = <
   TContext
 > => {
   return useMutation(getDeleteGratitudeEntryMutationOptions(options));
+};
+
+/**
+ * @summary Get all S&C programs
+ */
+export const getGetScProgramsUrl = () => {
+  return `/api/sc-programs`;
+};
+
+export const getScPrograms = async (
+  options?: RequestInit,
+): Promise<ScProgram[]> => {
+  return customFetch<ScProgram[]>(getGetScProgramsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetScProgramsQueryKey = () => {
+  return [`/api/sc-programs`] as const;
+};
+
+export const getGetScProgramsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getScPrograms>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getScPrograms>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetScProgramsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getScPrograms>>> = ({
+    signal,
+  }) => getScPrograms({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getScPrograms>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetScProgramsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getScPrograms>>
+>;
+export type GetScProgramsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get all S&C programs
+ */
+
+export function useGetScPrograms<
+  TData = Awaited<ReturnType<typeof getScPrograms>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getScPrograms>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetScProgramsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create S&C program
+ */
+export const getCreateScProgramUrl = () => {
+  return `/api/sc-programs`;
+};
+
+export const createScProgram = async (
+  createScProgram: CreateScProgram,
+  options?: RequestInit,
+): Promise<ScProgram> => {
+  return customFetch<ScProgram>(getCreateScProgramUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createScProgram),
+  });
+};
+
+export const getCreateScProgramMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createScProgram>>,
+    TError,
+    { data: BodyType<CreateScProgram> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createScProgram>>,
+  TError,
+  { data: BodyType<CreateScProgram> },
+  TContext
+> => {
+  const mutationKey = ["createScProgram"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createScProgram>>,
+    { data: BodyType<CreateScProgram> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createScProgram(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateScProgramMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createScProgram>>
+>;
+export type CreateScProgramMutationBody = BodyType<CreateScProgram>;
+export type CreateScProgramMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create S&C program
+ */
+export const useCreateScProgram = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createScProgram>>,
+    TError,
+    { data: BodyType<CreateScProgram> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createScProgram>>,
+  TError,
+  { data: BodyType<CreateScProgram> },
+  TContext
+> => {
+  return useMutation(getCreateScProgramMutationOptions(options));
+};
+
+/**
+ * @summary Update S&C program
+ */
+export const getUpdateScProgramUrl = (id: number) => {
+  return `/api/sc-programs/${id}`;
+};
+
+export const updateScProgram = async (
+  id: number,
+  createScProgram: CreateScProgram,
+  options?: RequestInit,
+): Promise<ScProgram> => {
+  return customFetch<ScProgram>(getUpdateScProgramUrl(id), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createScProgram),
+  });
+};
+
+export const getUpdateScProgramMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateScProgram>>,
+    TError,
+    { id: number; data: BodyType<CreateScProgram> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateScProgram>>,
+  TError,
+  { id: number; data: BodyType<CreateScProgram> },
+  TContext
+> => {
+  const mutationKey = ["updateScProgram"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateScProgram>>,
+    { id: number; data: BodyType<CreateScProgram> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateScProgram(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateScProgramMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateScProgram>>
+>;
+export type UpdateScProgramMutationBody = BodyType<CreateScProgram>;
+export type UpdateScProgramMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update S&C program
+ */
+export const useUpdateScProgram = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateScProgram>>,
+    TError,
+    { id: number; data: BodyType<CreateScProgram> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateScProgram>>,
+  TError,
+  { id: number; data: BodyType<CreateScProgram> },
+  TContext
+> => {
+  return useMutation(getUpdateScProgramMutationOptions(options));
+};
+
+/**
+ * @summary Delete S&C program
+ */
+export const getDeleteScProgramUrl = (id: number) => {
+  return `/api/sc-programs/${id}`;
+};
+
+export const deleteScProgram = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteScProgramUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteScProgramMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteScProgram>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteScProgram>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteScProgram"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteScProgram>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteScProgram(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteScProgramMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteScProgram>>
+>;
+
+export type DeleteScProgramMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete S&C program
+ */
+export const useDeleteScProgram = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteScProgram>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteScProgram>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteScProgramMutationOptions(options));
 };

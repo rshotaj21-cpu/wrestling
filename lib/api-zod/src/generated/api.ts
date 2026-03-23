@@ -858,3 +858,60 @@ export const UpdateGratitudeEntryResponse = zod.object({
 export const DeleteGratitudeEntryParams = zod.object({
   id: zod.coerce.number(),
 });
+
+/**
+ * @summary Get all S&C programs
+ */
+export const GetScProgramsResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  durationWeeks: zod.number(),
+  isActive: zod.boolean(),
+  weeklyPlan: zod.string().nullish(),
+  createdAt: zod.date(),
+});
+export const GetScProgramsResponse = zod.array(GetScProgramsResponseItem);
+
+/**
+ * @summary Create S&C program
+ */
+export const CreateScProgramBody = zod.object({
+  name: zod.string(),
+  description: zod.string().nullish(),
+  durationWeeks: zod.number(),
+  isActive: zod.boolean(),
+  weeklyPlan: zod.string().nullish(),
+});
+
+/**
+ * @summary Update S&C program
+ */
+export const UpdateScProgramParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateScProgramBody = zod.object({
+  name: zod.string(),
+  description: zod.string().nullish(),
+  durationWeeks: zod.number(),
+  isActive: zod.boolean(),
+  weeklyPlan: zod.string().nullish(),
+});
+
+export const UpdateScProgramResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  durationWeeks: zod.number(),
+  isActive: zod.boolean(),
+  weeklyPlan: zod.string().nullish(),
+  createdAt: zod.date(),
+});
+
+/**
+ * @summary Delete S&C program
+ */
+export const DeleteScProgramParams = zod.object({
+  id: zod.coerce.number(),
+});

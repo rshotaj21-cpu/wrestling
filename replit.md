@@ -39,20 +39,30 @@ artifacts-monorepo/
 ## Features
 
 - **Dashboard**: Stats overview, recent sessions, upcoming competitions
-- **Sessions**: Log training sessions with duration, rating, type, wentWell/needsWork notes
-- **Sparring**: Track sparring rounds, round duration, endurance/rounds ratings
+- **Sessions**: Log training sessions with duration, rating, type, wentWell/needsWork notes; inline sparring creation (create + link a sparring session in the same dialog); link existing sparring sessions to a training session
+- **Sparring**: Track sparring rounds, round duration, endurance/rounds ratings; linked to training sessions
 - **Techniques**: Log techniques by category (takedown, scramble, etc.) with reps in sparring and success rate
 - **Calendar**: Monthly calendar view of sessions with week/month/year counts
 - **Focus**: Drill timer + rep tracker for focused technique training
 - **Competitions**: Track events with wins, losses, total matches, weight class, result
+- **Wrestling Systems / Game Tree** (at `/game-tree`): Two tabs — "My Systems" (flowchart nodes: Attack → Opp Reacts → Counter → Finish, grouped by primary technique, filterable by category) and "AI Builder" (generates 4-6 technique chains via OpenAI GPT from a text prompt, toggle-select and bulk-save)
+- **S&C** (at `/strength-conditioning`): Two tabs — "Session Log" (RPE bar, conditioning details, strength tracking) and "Programs" (multi-week program builder with week-by-week exercise planner, set active program)
+- **Stats**: Analytics and YTD stats
+- **1-2-1**: Coach sessions tracker
+- **Goals**: Goals & gratitude tracker
 
 ## DB Schema Tables
 
 - `sessions` - Training sessions
-- `sparring` - Sparring sessions
+- `sparring` - Sparring sessions (with `sessionId` FK linking to sessions)
 - `techniques` - Individual techniques
 - `competitions` - Competitions with wins/losses/totalMatches
 - `focus_sessions` - Focus/drill sessions
+- `game_tree_entries` - Wrestling technique chains (primaryTechnique, opponentReaction, counter, followUp, notes, category)
+- `strength_conditioning_sessions` - S&C sessions
+- `sc_programs` - Multi-week S&C programs (name, durationWeeks, weeklyPlan JSON, isActive)
+- `one_on_one_sessions` - 1-2-1 coach sessions
+- `goals` - Goals and gratitude entries
 
 ## API Routes
 
@@ -62,7 +72,19 @@ All routes at `/api/*`:
 - `GET/POST /api/techniques`, `PUT/DELETE /api/techniques/:id`
 - `GET/POST /api/competitions`, `GET/PUT/DELETE /api/competitions/:id`
 - `GET/POST /api/focus`, `PUT/DELETE /api/focus/:id`
+- `GET/POST /api/game-tree`, `GET/PUT/DELETE /api/game-tree/:id`
+- `GET/POST /api/strength-conditioning`, `GET/PUT/DELETE /api/strength-conditioning/:id`
+- `GET/POST /api/sc-programs`, `GET/PUT/DELETE /api/sc-programs/:id`
+- `GET/POST /api/one-on-one`, `GET/PUT/DELETE /api/one-on-one/:id`
+- `GET/POST /api/goals`, `PUT/DELETE /api/goals/:id`
+- `POST /api/systems/generate` — AI technique chain generator (OpenAI GPT via Replit managed proxy)
 - `GET /api/stats`
+
+## OpenAI Integration
+
+Uses Replit AI Integrations proxy (`AI_INTEGRATIONS_OPENAI_BASE_URL`, `AI_INTEGRATIONS_OPENAI_API_KEY`).
+Model: `gpt-5.2`, `max_completion_tokens` (not `max_tokens`), `response_format: { type: "json_object" }`.
+Client in `lib/integrations-openai-ai-server/src/client.ts`.
 
 ## Packages
 

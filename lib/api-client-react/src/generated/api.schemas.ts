@@ -472,6 +472,24 @@ export interface CreateGratitudeEntry {
   mood?: number | null;
 }
 
+export interface ScProgram {
+  id: number;
+  name: string;
+  description?: string | null;
+  durationWeeks: number;
+  isActive: boolean;
+  weeklyPlan?: string | null;
+  createdAt: string;
+}
+
+export interface CreateScProgram {
+  name: string;
+  description?: string | null;
+  durationWeeks: number;
+  isActive: boolean;
+  weeklyPlan?: string | null;
+}
+
 export type GetSessionsParams = {
   month?: number;
   year?: number;

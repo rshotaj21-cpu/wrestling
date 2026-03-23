@@ -785,6 +785,76 @@ paths:
         "204":
           description: Deleted
 
+  /sc-programs:
+    get:
+      operationId: getScPrograms
+      summary: Get all S&C programs
+      tags: [ScPrograms]
+      responses:
+        "200":
+          description: List of programs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ScProgram"
+    post:
+      operationId: createScProgram
+      summary: Create S&C program
+      tags: [ScPrograms]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateScProgram"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScProgram"
+
+  /sc-programs/{id}:
+    put:
+      operationId: updateScProgram
+      summary: Update S&C program
+      tags: [ScPrograms]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateScProgram"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScProgram"
+    delete:
+      operationId: deleteScProgram
+      summary: Delete S&C program
+      tags: [ScPrograms]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
 components:
   schemas:
     HealthStatus:
@@ -1450,3 +1520,42 @@ components:
           type: integer
           nullable: true
       required: [date, entry]
+
+    ScProgram:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        durationWeeks:
+          type: integer
+        isActive:
+          type: boolean
+        weeklyPlan:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, durationWeeks, isActive, createdAt]
+
+    CreateScProgram:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        durationWeeks:
+          type: integer
+        isActive:
+          type: boolean
+        weeklyPlan:
+          type: string
+          nullable: true
+      required: [name, durationWeeks, isActive]
