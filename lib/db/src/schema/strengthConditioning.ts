@@ -16,6 +16,7 @@ export const strengthConditioningTable = pgTable("strength_conditioning", {
   wentWell: text("went_well"),
   needsWork: text("needs_work"),
   notes: text("notes"),
+  programId: integer("program_id"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

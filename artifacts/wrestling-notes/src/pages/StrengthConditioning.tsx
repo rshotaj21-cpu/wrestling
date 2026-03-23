@@ -5,7 +5,7 @@ import {
   useGetScPrograms, useCreateScProgram, useUpdateScProgram, useDeleteScProgram,
   StrengthConditioningSession, ScProgram,
 } from "@workspace/api-client-react";
-import { Dumbbell, Plus, Trash2, Edit2, Flame, Clock, Zap, ChevronDown, ChevronUp, CalendarDays, CheckCircle2, Circle, Trophy, Target } from "lucide-react";
+import { Dumbbell, Plus, Trash2, Edit2, Flame, Clock, Zap, ChevronDown, ChevronUp, CalendarDays, CheckCircle2, Circle, Trophy, Target, Link2 } from "lucide-react";
 import { Dialog, Input, Textarea, Select, Button } from "@/components/ui/DialogComponents";
 import { formatDate } from "@/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
@@ -23,6 +23,13 @@ const FOCUS_PRESETS = [
   "Explosive Power", "Conditioning Intervals", "Full Body",
   "Posterior Chain", "Core & Stability", "Sprint Work", "Circuits",
 ];
+
+const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const DAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+function parseWeeklyPlan(json: string | null | undefined): any {
+  try { return json ? JSON.parse(json) : null; } catch { return null; }
+}
 
 function RpeBar({ value }: { value: number }) {
   return (
@@ -71,24 +78,16 @@ export default function StrengthConditioning() {
         )}
       </div>
 
-      {/* Tab bar */}
       <div className="flex gap-2 p-1 bg-secondary/50 rounded-xl w-fit">
-        <button
-          onClick={() => setActiveTab("log")}
-          className={`px-5 py-2.5 rounded-lg text-sm font-bold transition-all flex items-center gap-2 ${activeTab === "log" ? "bg-card text-foreground shadow" : "text-muted-foreground hover:text-foreground"}`}
-        >
+        <button onClick={() => setActiveTab("log")} className={`px-5 py-2.5 rounded-lg text-sm font-bold transition-all flex items-center gap-2 ${activeTab === "log" ? "bg-card text-foreground shadow" : "text-muted-foreground hover:text-foreground"}`}>
           <Flame className="w-4 h-4" /> Session Log
           {sessions && sessions.length > 0 && <span className="bg-blue-500/20 text-blue-400 text-xs px-1.5 py-0.5 rounded-full">{sessions.length}</span>}
         </button>
-        <button
-          onClick={() => setActiveTab("programs")}
-          className={`px-5 py-2.5 rounded-lg text-sm font-bold transition-all flex items-center gap-2 ${activeTab === "programs" ? "bg-card text-foreground shadow" : "text-muted-foreground hover:text-foreground"}`}
-        >
+        <button onClick={() => setActiveTab("programs")} className={`px-5 py-2.5 rounded-lg text-sm font-bold transition-all flex items-center gap-2 ${activeTab === "programs" ? "bg-card text-foreground shadow" : "text-muted-foreground hover:text-foreground"}`}>
           <Target className="w-4 h-4" /> Programs
         </button>
       </div>
 
-      {/* SESSION LOG TAB */}
       {activeTab === "log" && (
         <>
           {sessions && sessions.length > 0 && (
@@ -109,31 +108,20 @@ export default function StrengthConditioning() {
           )}
 
           <div className="flex gap-2 flex-wrap">
-            {[
-              { value: "all", label: "All" },
-              { value: "strength", label: "💪 Strength" },
-              { value: "power", label: "⚡ Power" },
-              { value: "conditioning", label: "🔥 Conditioning" },
-              { value: "mixed", label: "🌀 Mixed" },
-            ].map(opt => (
-              <button
-                key={opt.value}
-                onClick={() => setFilterType(opt.value)}
-                className={`px-4 py-2 rounded-full text-sm font-bold transition-all ${filterType === opt.value ? "bg-foreground text-background" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
-              >
+            {[{ value: "all", label: "All" }, { value: "strength", label: "💪 Strength" }, { value: "power", label: "⚡ Power" }, { value: "conditioning", label: "🔥 Conditioning" }, { value: "mixed", label: "🌀 Mixed" }].map(opt => (
+              <button key={opt.value} onClick={() => setFilterType(opt.value)}
+                className={`px-4 py-2 rounded-full text-sm font-bold transition-all ${filterType === opt.value ? "bg-foreground text-background" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>
                 {opt.label}
               </button>
             ))}
           </div>
 
           {isLoading ? (
-            <div className="space-y-4">{[1, 2, 3].map(i => <div key={i} className="h-40 bg-card rounded-2xl animate-pulse" />)}</div>
+            <div className="space-y-4">{[1,2,3].map(i => <div key={i} className="h-40 bg-card rounded-2xl animate-pulse" />)}</div>
           ) : (
             <div className="grid gap-4">
               <AnimatePresence>
-                {filtered.map(session => (
-                  <SCCard key={session.id} session={session} onEdit={() => setEditSession(session)} />
-                ))}
+                {filtered.map(session => <SCCard key={session.id} session={session} onEdit={() => setEditSession(session)} />)}
                 {filtered.length === 0 && (
                   <div className="text-center py-12 text-muted-foreground bg-card/50 rounded-3xl border border-dashed border-border/50">
                     <Dumbbell className="w-12 h-12 mx-auto mb-4 opacity-20" />
@@ -146,7 +134,6 @@ export default function StrengthConditioning() {
         </>
       )}
 
-      {/* PROGRAMS TAB */}
       {activeTab === "programs" && <ProgramsTab />}
 
       <SCDialog open={isAddOpen} onOpenChange={setIsAddOpen} />
@@ -167,12 +154,9 @@ function ProgramsTab() {
   const activeProgram = programs?.find(p => p.isActive);
 
   const setActive = async (program: ScProgram) => {
-    const allPrograms = programs || [];
-    await Promise.all(
-      allPrograms.map(p =>
-        updateM.mutateAsync({ id: p.id, data: { name: p.name, description: p.description || null, durationWeeks: p.durationWeeks, isActive: p.id === program.id, weeklyPlan: p.weeklyPlan || null } })
-      )
-    );
+    await Promise.all((programs || []).map(p =>
+      updateM.mutateAsync({ id: p.id, data: { name: p.name, description: p.description || null, durationWeeks: p.durationWeeks, isActive: p.id === program.id, weeklyPlan: p.weeklyPlan || null } })
+    ));
     queryClient.invalidateQueries({ queryKey: ["/api/sc-programs"] });
   };
 
@@ -187,56 +171,45 @@ function ProgramsTab() {
       <div className="flex justify-between items-center">
         <div>
           <h2 className="font-display font-bold text-xl">Training Programs</h2>
-          <p className="text-sm text-muted-foreground">Build multi-week programs and track your progression.</p>
+          <p className="text-sm text-muted-foreground">Multi-week plans with day-by-day programming.</p>
         </div>
         <Button onClick={() => setIsAddOpen(true)} className="bg-blue-600 hover:bg-blue-700 text-white">
           <Plus className="w-4 h-4 mr-2" /> New Program
         </Button>
       </div>
 
-      {/* Active program highlight */}
       {activeProgram && (
         <div className="bg-blue-500/10 border border-blue-500/30 rounded-2xl p-4">
-          <div className="flex items-center gap-2 mb-1">
-            <Trophy className="w-4 h-4 text-blue-400" />
-            <span className="text-xs font-bold text-blue-400 uppercase">Active Program</span>
-          </div>
+          <div className="flex items-center gap-2 mb-1"><Trophy className="w-4 h-4 text-blue-400" /><span className="text-xs font-bold text-blue-400 uppercase">Active Program</span></div>
           <h3 className="text-xl font-bold">{activeProgram.name}</h3>
           <p className="text-sm text-muted-foreground">{activeProgram.durationWeeks} weeks{activeProgram.description ? ` · ${activeProgram.description}` : ""}</p>
         </div>
       )}
 
       {isLoading ? (
-        <div className="space-y-3">{[1, 2].map(i => <div key={i} className="h-24 bg-card rounded-2xl animate-pulse" />)}</div>
+        <div className="space-y-3">{[1,2].map(i => <div key={i} className="h-24 bg-card rounded-2xl animate-pulse" />)}</div>
       ) : (programs || []).length === 0 ? (
         <div className="text-center py-16 text-muted-foreground bg-card/50 rounded-3xl border border-dashed border-border/50">
           <Target className="w-12 h-12 mx-auto mb-4 opacity-20" />
           <p className="font-bold text-lg">No programs yet.</p>
-          <p className="text-sm mt-1">Create a multi-week strength program to follow and track.</p>
+          <p className="text-sm mt-1">Build a multi-week strength plan with day-by-day workouts.</p>
         </div>
       ) : (
         <div className="space-y-3">
           {(programs || []).map(program => {
-            const weeklyData = (() => {
-              try { return program.weeklyPlan ? JSON.parse(program.weeklyPlan) : null; } catch { return null; }
-            })();
+            const weeklyData = parseWeeklyPlan(program.weeklyPlan);
             const expanded = expandedId === program.id;
+            const activeDaysCount = weeklyData?.weeks?.reduce((total: number, w: any) =>
+              total + (w.days ? Object.values(w.days).filter((d: any) => d.active).length : 0), 0) || 0;
 
             return (
-              <motion.div
-                key={program.id}
-                initial={{ opacity: 0, y: 5 }}
-                animate={{ opacity: 1, y: 0 }}
-                className={`bg-card border rounded-2xl overflow-hidden transition-all ${program.isActive ? "border-blue-500/40" : "border-border/50"}`}
-              >
+              <motion.div key={program.id} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}
+                className={`bg-card border rounded-2xl overflow-hidden transition-all ${program.isActive ? "border-blue-500/40" : "border-border/50"}`}>
                 <div className="p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3 flex-1 min-w-0">
-                      <button
-                        onClick={() => setActive(program)}
-                        className={`mt-1 shrink-0 transition-colors ${program.isActive ? "text-blue-400" : "text-muted-foreground hover:text-blue-400"}`}
-                        title={program.isActive ? "Active" : "Set as active"}
-                      >
+                      <button onClick={() => setActive(program)} title={program.isActive ? "Active" : "Set active"}
+                        className={`mt-1 shrink-0 transition-colors ${program.isActive ? "text-blue-400" : "text-muted-foreground hover:text-blue-400"}`}>
                         {program.isActive ? <CheckCircle2 className="w-5 h-5" /> : <Circle className="w-5 h-5" />}
                       </button>
                       <div className="flex-1 min-w-0">
@@ -244,21 +217,18 @@ function ProgramsTab() {
                           <h3 className="font-bold text-lg">{program.name}</h3>
                           {program.isActive && <span className="text-[10px] font-bold bg-blue-500 text-white px-2 py-0.5 rounded-full uppercase">Active</span>}
                         </div>
-                        <div className="flex items-center gap-3 text-sm text-muted-foreground mt-0.5">
+                        <div className="flex items-center gap-3 text-sm text-muted-foreground mt-0.5 flex-wrap">
                           <span className="flex items-center gap-1"><CalendarDays className="w-3.5 h-3.5" /> {program.durationWeeks} weeks</span>
+                          {activeDaysCount > 0 && <span>{activeDaysCount} training days planned</span>}
                           {program.description && <span className="truncate">{program.description}</span>}
                         </div>
-
-                        {/* Week progress dots */}
                         <div className="flex gap-1 mt-2 flex-wrap">
                           {Array.from({ length: program.durationWeeks }, (_, i) => {
-                            const hasContent = weeklyData?.weeks?.[i]?.exercises;
+                            const weekData = weeklyData?.weeks?.[i];
+                            const activeDays = weekData?.days ? Object.values(weekData.days).filter((d: any) => d.active).length : 0;
                             return (
-                              <div
-                                key={i}
-                                title={`Week ${i + 1}`}
-                                className={`w-5 h-5 rounded-md flex items-center justify-center text-[9px] font-bold ${hasContent ? "bg-blue-500/20 border border-blue-500/40 text-blue-400" : "bg-secondary/50 border border-border/40 text-muted-foreground"}`}
-                              >
+                              <div key={i} title={`Week ${i + 1}${activeDays ? ` · ${activeDays} days` : ''}`}
+                                className={`w-6 h-6 rounded-md flex items-center justify-center text-[9px] font-bold ${activeDays > 0 ? "bg-blue-500/20 border border-blue-500/40 text-blue-400" : "bg-secondary/50 border border-border/40 text-muted-foreground"}`}>
                                 {i + 1}
                               </div>
                             );
@@ -266,39 +236,48 @@ function ProgramsTab() {
                         </div>
                       </div>
                     </div>
-
                     <div className="flex gap-1 shrink-0">
-                      <button
-                        onClick={() => setExpandedId(expanded ? null : program.id)}
-                        className="p-2 text-muted-foreground hover:text-foreground hover:bg-white/5 rounded-lg"
-                      >
+                      <button onClick={() => setExpandedId(expanded ? null : program.id)} className="p-2 text-muted-foreground hover:text-foreground hover:bg-white/5 rounded-lg">
                         {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                       </button>
-                      <button onClick={() => setEditProgram(program)} className="p-2 text-muted-foreground hover:text-foreground hover:bg-white/5 rounded-lg">
-                        <Edit2 className="w-4 h-4" />
-                      </button>
-                      <button onClick={() => handleDelete(program.id)} className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg">
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      <button onClick={() => setEditProgram(program)} className="p-2 text-muted-foreground hover:text-foreground hover:bg-white/5 rounded-lg opacity-60 hover:opacity-100"><Edit2 className="w-4 h-4" /></button>
+                      <button onClick={() => handleDelete(program.id)} className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg opacity-60 hover:opacity-100"><Trash2 className="w-4 h-4" /></button>
                     </div>
                   </div>
                 </div>
 
                 {expanded && weeklyData?.weeks && (
-                  <div className="border-t border-border/30 px-4 pb-4 pt-3 space-y-3">
-                    {weeklyData.weeks.map((week: { week: number; exercises: string; notes?: string }, i: number) => (
-                      <div key={i} className="bg-secondary/30 rounded-xl p-3">
-                        <div className="text-xs font-bold text-blue-400 uppercase mb-2">Week {week.week}</div>
-                        {week.exercises ? (
-                          <pre className="text-sm text-foreground whitespace-pre-wrap font-sans">{week.exercises}</pre>
-                        ) : (
-                          <p className="text-sm text-muted-foreground italic">No exercises planned yet.</p>
-                        )}
-                        {week.notes && (
-                          <p className="text-xs text-muted-foreground mt-2 italic">{week.notes}</p>
-                        )}
-                      </div>
-                    ))}
+                  <div className="border-t border-border/30 px-4 pb-4 pt-3 space-y-4">
+                    {weeklyData.weeks.map((week: any, wi: number) => {
+                      const activeDays = DAYS.filter(d => week.days?.[d]?.active);
+                      return (
+                        <div key={wi}>
+                          <div className="text-xs font-bold text-blue-400 uppercase mb-2">Week {week.week}</div>
+                          {activeDays.length === 0 ? (
+                            <p className="text-sm text-muted-foreground italic">No days planned yet.</p>
+                          ) : (
+                            <div className="grid sm:grid-cols-2 gap-2">
+                              {activeDays.map(day => {
+                                const dayData = week.days[day];
+                                return (
+                                  <div key={day} className="bg-secondary/30 rounded-xl p-3">
+                                    <div className="text-xs font-bold text-foreground mb-1 flex items-center gap-2">
+                                      {day}
+                                      {dayData.focus && <span className="text-[10px] text-blue-400 font-bold bg-blue-500/10 px-1.5 py-0.5 rounded">{dayData.focus}</span>}
+                                    </div>
+                                    {dayData.workout ? (
+                                      <pre className="text-xs text-muted-foreground whitespace-pre-wrap font-sans">{dayData.workout}</pre>
+                                    ) : (
+                                      <p className="text-xs text-muted-foreground italic">No exercises added.</p>
+                                    )}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </motion.div>
@@ -313,86 +292,89 @@ function ProgramsTab() {
   );
 }
 
-function ProgramDialog({ open, onOpenChange, existing }: { open: boolean; onOpenChange: (o: boolean) => void; existing?: ScProgram }) {
-  const existingWeeks = (() => {
-    try { return existing?.weeklyPlan ? JSON.parse(existing.weeklyPlan)?.weeks || [] : []; } catch { return []; }
-  })();
+type DayPlan = { active: boolean; focus: string; workout: string };
+type WeekPlan = { week: number; days: Record<string, DayPlan> };
 
-  const [formData, setFormData] = useState({
-    name: existing?.name || "",
-    description: existing?.description || "",
-    durationWeeks: existing?.durationWeeks || 4,
-    isActive: existing?.isActive || false,
-  });
-  const [weeklyExercises, setWeeklyExercises] = useState<string[]>(
-    Array.from({ length: existing?.durationWeeks || 4 }, (_, i) => existingWeeks[i]?.exercises || "")
-  );
-  const [weeklyNotes, setWeeklyNotes] = useState<string[]>(
-    Array.from({ length: existing?.durationWeeks || 4 }, (_, i) => existingWeeks[i]?.notes || "")
-  );
-  const [expandedWeek, setExpandedWeek] = useState<number>(0);
+const emptyDayPlan = (): DayPlan => ({ active: false, focus: "", workout: "" });
+const emptyWeek = (weekNum: number): WeekPlan => ({
+  week: weekNum,
+  days: Object.fromEntries(DAYS.map(d => [d, emptyDayPlan()]))
+});
+
+function ProgramDialog({ open, onOpenChange, existing }: { open: boolean; onOpenChange: (o: boolean) => void; existing?: ScProgram }) {
+  const existingPlan = parseWeeklyPlan(existing?.weeklyPlan);
+  const numWeeks = existing?.durationWeeks || 4;
+
+  const buildWeeks = (n: number, plan: any): WeekPlan[] =>
+    Array.from({ length: n }, (_, i) => {
+      const saved = plan?.weeks?.[i];
+      return {
+        week: i + 1,
+        days: Object.fromEntries(DAYS.map(d => [d, saved?.days?.[d] || emptyDayPlan()]))
+      };
+    });
+
+  const [formData, setFormData] = useState({ name: existing?.name || "", description: existing?.description || "", durationWeeks: numWeeks, isActive: existing?.isActive || false });
+  const [weeks, setWeeks] = useState<WeekPlan[]>(buildWeeks(numWeeks, existingPlan));
+  const [selectedWeek, setSelectedWeek] = useState(0);
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
 
   const createM = useCreateScProgram();
   const updateM = useUpdateScProgram();
   const queryClient = useQueryClient();
 
-  const updateDuration = (weeks: number) => {
-    setFormData(prev => ({ ...prev, durationWeeks: weeks }));
-    setWeeklyExercises(prev => Array.from({ length: weeks }, (_, i) => prev[i] || ""));
-    setWeeklyNotes(prev => Array.from({ length: weeks }, (_, i) => prev[i] || ""));
+  const updateDuration = (n: number) => {
+    setFormData(prev => ({ ...prev, durationWeeks: n }));
+    setWeeks(prev => buildWeeks(n, { weeks: prev }));
+    if (selectedWeek >= n) setSelectedWeek(0);
+  };
+
+  const toggleDay = (day: string) => {
+    setWeeks(prev => prev.map((w, i) => i !== selectedWeek ? w : {
+      ...w, days: { ...w.days, [day]: { ...w.days[day], active: !w.days[day].active } }
+    }));
+    if (selectedDay === day && weeks[selectedWeek]?.days[day]?.active) setSelectedDay(null);
+    else setSelectedDay(day);
+  };
+
+  const updateDayField = (day: string, field: keyof DayPlan, value: string | boolean) => {
+    setWeeks(prev => prev.map((w, i) => i !== selectedWeek ? w : {
+      ...w, days: { ...w.days, [day]: { ...w.days[day], [field]: value } }
+    }));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const weeklyPlan = JSON.stringify({
-      weeks: Array.from({ length: formData.durationWeeks }, (_, i) => ({
-        week: i + 1,
-        exercises: weeklyExercises[i] || "",
-        notes: weeklyNotes[i] || "",
-      }))
-    });
+    const weeklyPlan = JSON.stringify({ weeks });
     const payload = { name: formData.name, description: formData.description || null, durationWeeks: formData.durationWeeks, isActive: formData.isActive, weeklyPlan };
-
-    const invalidate = () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/sc-programs"] });
-      onOpenChange(false);
-    };
-
-    if (existing) {
-      updateM.mutate({ id: existing.id, data: payload }, { onSuccess: invalidate });
-    } else {
-      createM.mutate({ data: payload }, { onSuccess: invalidate });
-    }
+    const invalidate = () => { queryClient.invalidateQueries({ queryKey: ["/api/sc-programs"] }); onOpenChange(false); };
+    if (existing) { updateM.mutate({ id: existing.id, data: payload }, { onSuccess: invalidate }); }
+    else { createM.mutate({ data: payload }, { onSuccess: invalidate }); }
   };
 
   const isPending = createM.isPending || updateM.isPending;
+  const curWeek = weeks[selectedWeek];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <div className="mb-4">
         <h2 className="text-2xl font-display font-bold">{existing ? "Edit Program" : "New Program"}</h2>
-        <p className="text-sm text-muted-foreground">Build your multi-week strength plan.</p>
+        <p className="text-sm text-muted-foreground">Plan your training week by week, day by day.</p>
       </div>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Program Name</label>
-          <Input required value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} placeholder="e.g. 4-Week Competition Prep, Off-Season Strength Block" />
+          <Input required value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} placeholder="e.g. 4-Week Comp Prep, Off-Season Strength Block" />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Duration (Weeks)</label>
-            <Select
-              value={formData.durationWeeks.toString()}
-              onChange={v => updateDuration(parseInt(v))}
-              options={[2, 3, 4, 5, 6, 8, 10, 12, 16].map(w => ({ label: `${w} weeks`, value: String(w) }))}
-            />
+            <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Duration</label>
+            <Select value={formData.durationWeeks.toString()} onChange={v => updateDuration(parseInt(v))}
+              options={[2,3,4,5,6,8,10,12,16].map(w => ({ label: `${w} weeks`, value: String(w) }))} />
           </div>
           <div className="flex items-end">
-            <button
-              type="button"
-              onClick={() => setFormData(prev => ({ ...prev, isActive: !prev.isActive }))}
-              className={`w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border font-bold text-sm transition-all ${formData.isActive ? "bg-blue-500/20 border-blue-500/40 text-blue-400" : "bg-secondary/30 border-border/40 text-muted-foreground hover:border-border"}`}
-            >
+            <button type="button" onClick={() => setFormData(prev => ({ ...prev, isActive: !prev.isActive }))}
+              className={`w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border font-bold text-sm transition-all ${formData.isActive ? "bg-blue-500/20 border-blue-500/40 text-blue-400" : "bg-secondary/30 border-border/40 text-muted-foreground hover:border-border"}`}>
               {formData.isActive ? <CheckCircle2 className="w-4 h-4" /> : <Circle className="w-4 h-4" />}
               {formData.isActive ? "Active" : "Set Active"}
             </button>
@@ -400,56 +382,66 @@ function ProgramDialog({ open, onOpenChange, existing }: { open: boolean; onOpen
         </div>
         <div>
           <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Description (optional)</label>
-          <Input value={formData.description} onChange={e => setFormData({ ...formData, description: e.target.value })} placeholder="e.g. Focus on lower body power for wrestling season" />
+          <Input value={formData.description} onChange={e => setFormData({ ...formData, description: e.target.value })} placeholder="e.g. Focus on power for wrestling season" />
         </div>
 
-        {/* Week tabs */}
+        {/* Week selector */}
         <div>
-          <label className="text-xs font-bold text-muted-foreground uppercase mb-2 block">Weekly Exercises</label>
-          <div className="flex flex-wrap gap-1 mb-3">
-            {Array.from({ length: formData.durationWeeks }, (_, i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => setExpandedWeek(i)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${expandedWeek === i ? "bg-blue-500/20 text-blue-400 border border-blue-500/30" : "bg-secondary/50 text-muted-foreground hover:text-foreground"}`}
-              >
-                Wk {i + 1}
-                {weeklyExercises[i] && <span className="ml-1 w-1.5 h-1.5 bg-blue-400 rounded-full inline-block" />}
-              </button>
-            ))}
+          <label className="text-xs font-bold text-muted-foreground uppercase mb-2 block">Weekly Plan</label>
+          <div className="flex flex-wrap gap-1.5 mb-3">
+            {weeks.map((w, i) => {
+              const daysActive = Object.values(w.days).filter(d => d.active).length;
+              return (
+                <button key={i} type="button" onClick={() => { setSelectedWeek(i); setSelectedDay(null); }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${selectedWeek === i ? "bg-blue-500/20 text-blue-400 border border-blue-500/30" : "bg-secondary/50 text-muted-foreground hover:text-foreground"}`}>
+                  Wk {i + 1}
+                  {daysActive > 0 && <span className="w-1.5 h-1.5 bg-blue-400 rounded-full" />}
+                </button>
+              );
+            })}
           </div>
 
-          <div className="bg-secondary/30 border border-border/40 rounded-xl p-3 space-y-3">
-            <div className="text-xs font-bold text-blue-400 uppercase">Week {expandedWeek + 1}</div>
-            <div>
-              <label className="text-[10px] font-bold text-muted-foreground uppercase mb-1 block">Exercises</label>
-              <textarea
-                value={weeklyExercises[expandedWeek] || ""}
-                onChange={e => {
-                  const updated = [...weeklyExercises];
-                  updated[expandedWeek] = e.target.value;
-                  setWeeklyExercises(updated);
-                }}
-                rows={5}
-                placeholder={"Squat: 4×5 @ 80%\nDeadlift: 3×3 @ 85%\nBench: 4×6 @ 75%\nPull-ups: 4×8\nCore: 3×15"}
-                className="w-full px-3 py-2.5 bg-secondary/50 border border-border/50 rounded-xl text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-blue-500/50 resize-none font-mono"
-              />
+          {/* Day toggles for selected week */}
+          <div className="bg-secondary/20 border border-border/40 rounded-xl p-3">
+            <p className="text-[10px] font-bold text-muted-foreground uppercase mb-2">Week {selectedWeek + 1} — Select training days</p>
+            <div className="grid grid-cols-7 gap-1 mb-3">
+              {DAYS.map((day, i) => {
+                const isActive = curWeek?.days[day]?.active;
+                return (
+                  <button key={day} type="button" onClick={() => { toggleDay(day); setSelectedDay(day); }}
+                    className={`py-2 rounded-lg text-[10px] font-bold transition-all text-center ${isActive ? "bg-blue-500 text-white" : "bg-secondary/50 text-muted-foreground hover:bg-secondary"}`}>
+                    {DAY_SHORT[i]}
+                  </button>
+                );
+              })}
             </div>
-            <div>
-              <label className="text-[10px] font-bold text-muted-foreground uppercase mb-1 block">Week Note (optional)</label>
-              <input
-                type="text"
-                value={weeklyNotes[expandedWeek] || ""}
-                onChange={e => {
-                  const updated = [...weeklyNotes];
-                  updated[expandedWeek] = e.target.value;
-                  setWeeklyNotes(updated);
-                }}
-                placeholder="e.g. Deload week, reduce volume by 40%"
-                className="w-full px-3 py-2 bg-secondary/50 border border-border/50 rounded-xl text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-blue-500/50"
-              />
-            </div>
+
+            {/* Show day detail if a day is selected and active */}
+            {selectedDay && curWeek?.days[selectedDay]?.active && (
+              <div className="space-y-2 border-t border-border/30 pt-3">
+                <div className="text-xs font-bold text-blue-400">{selectedDay}</div>
+                <div>
+                  <label className="text-[10px] font-bold text-muted-foreground uppercase mb-1 block">Focus / Session Type</label>
+                  <Input value={curWeek.days[selectedDay].focus}
+                    onChange={e => updateDayField(selectedDay, "focus", e.target.value)}
+                    placeholder="e.g. Lower Body, Upper Pull, Power Clean" />
+                </div>
+                <div>
+                  <label className="text-[10px] font-bold text-muted-foreground uppercase mb-1 block">Exercises (sets × reps @ load)</label>
+                  <textarea
+                    value={curWeek.days[selectedDay].workout}
+                    onChange={e => updateDayField(selectedDay, "workout", e.target.value)}
+                    rows={5}
+                    placeholder={"Squat: 4×5 @ 120kg\nDeadlift: 3×3 @ 150kg\nRDL: 3×8 @ 80kg\nGlute Bridge: 3×15"}
+                    className="w-full px-3 py-2 bg-secondary/50 border border-border/50 rounded-xl text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-blue-500/50 resize-none font-mono"
+                  />
+                </div>
+              </div>
+            )}
+
+            {!selectedDay && (
+              <p className="text-xs text-muted-foreground text-center italic">Click a day above to plan its workout</p>
+            )}
           </div>
         </div>
 
@@ -462,10 +454,12 @@ function ProgramDialog({ open, onOpenChange, existing }: { open: boolean; onOpen
 }
 
 function SCCard({ session, onEdit }: { session: StrengthConditioningSession; onEdit: () => void }) {
+  const { data: programs } = useGetScPrograms();
   const deleteMutation = useDeleteStrengthConditioningSession();
   const queryClient = useQueryClient();
   const [expanded, setExpanded] = useState(false);
   const meta = TYPE_META[session.sessionType] || TYPE_META.mixed;
+  const linkedProgram = programs?.find(p => p.id === session.programId);
 
   const handleDelete = () => {
     if (confirm("Delete this session?")) {
@@ -481,18 +475,18 @@ function SCCard({ session, onEdit }: { session: StrengthConditioningSession; onE
   const hasExtra = session.exercises || session.conditioningType || session.wentWell || session.needsWork || session.notes;
 
   return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.95 }}
-      className={`bg-card border-l-4 ${meta.border} border border-border/50 rounded-2xl overflow-hidden group transition-all hover:border-white/20`}
-    >
+    <motion.div layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }}
+      className={`bg-card border-l-4 ${meta.border} border border-border/50 rounded-2xl overflow-hidden group transition-all hover:border-white/20`}>
       <div className="p-5">
         <div className="flex justify-between items-start mb-3">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1 flex-wrap">
               <span className={`px-2 py-0.5 rounded text-xs font-bold uppercase border ${meta.badge}`}>{meta.label}</span>
+              {linkedProgram && (
+                <span className="px-2 py-0.5 rounded text-xs font-bold border bg-blue-500/10 text-blue-400 border-blue-500/20 flex items-center gap-1">
+                  <Link2 className="w-3 h-3" /> {linkedProgram.name}
+                </span>
+              )}
             </div>
             <h3 className="text-xl font-bold">{session.sessionFocus}</h3>
             <div className="flex flex-wrap gap-x-4 gap-y-0.5 text-sm text-muted-foreground mt-1">
@@ -500,7 +494,7 @@ function SCCard({ session, onEdit }: { session: StrengthConditioningSession; onE
               <span className="flex items-center gap-1"><Zap className="w-3.5 h-3.5" /> {session.durationMinutes} min</span>
             </div>
           </div>
-          <div className="flex gap-1 opacity-60 hover:opacity-100 transition-opacity ml-2">
+          <div className="flex gap-1 ml-2 opacity-60 hover:opacity-100 transition-opacity">
             <button onClick={onEdit} className="p-2 text-muted-foreground hover:text-foreground hover:bg-white/5 rounded-lg"><Edit2 className="w-4 h-4" /></button>
             <button onClick={handleDelete} className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg"><Trash2 className="w-4 h-4" /></button>
           </div>
@@ -518,10 +512,7 @@ function SCCard({ session, onEdit }: { session: StrengthConditioningSession; onE
         )}
 
         {hasExtra && (
-          <button
-            onClick={() => setExpanded(!expanded)}
-            className="mt-3 flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-          >
+          <button onClick={() => setExpanded(!expanded)} className="mt-3 flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors">
             {expanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
             {expanded ? "Hide details" : "Show details"}
           </button>
@@ -563,6 +554,7 @@ function SCCard({ session, onEdit }: { session: StrengthConditioningSession; onE
 }
 
 function SCDialog({ open, onOpenChange, existing }: { open: boolean; onOpenChange: (o: boolean) => void; existing?: StrengthConditioningSession }) {
+  const { data: programs } = useGetScPrograms();
   const [formData, setFormData] = useState({
     date: existing?.date || new Date().toISOString().split('T')[0],
     sessionType: (existing?.sessionType || "strength") as any,
@@ -572,10 +564,11 @@ function SCDialog({ open, onOpenChange, existing }: { open: boolean; onOpenChang
     exercises: existing?.exercises || "",
     conditioningType: existing?.conditioningType || "",
     conditioningDetails: existing?.conditioningDetails || "",
-    conditioningEffort: existing?.conditioningEffort || undefined,
+    conditioningEffort: existing?.conditioningEffort || undefined as number | undefined,
     wentWell: existing?.wentWell || "",
     needsWork: existing?.needsWork || "",
     notes: existing?.notes || "",
+    programId: existing?.programId || null as number | null,
   });
 
   const createMutation = useCreateStrengthConditioningSession();
@@ -599,12 +592,10 @@ function SCDialog({ open, onOpenChange, existing }: { open: boolean; onOpenChang
       wentWell: formData.wentWell || null,
       needsWork: formData.needsWork || null,
       notes: formData.notes || null,
+      programId: formData.programId || null,
     };
-    if (existing) {
-      updateMutation.mutate({ id: existing.id, data: payload }, { onSuccess: invalidate });
-    } else {
-      createMutation.mutate({ data: payload }, { onSuccess: invalidate });
-    }
+    if (existing) { updateMutation.mutate({ id: existing.id, data: payload }, { onSuccess: invalidate }); }
+    else { createMutation.mutate({ data: payload }, { onSuccess: invalidate }); }
   };
 
   const isPending = createMutation.isPending || updateMutation.isPending;
@@ -617,19 +608,24 @@ function SCDialog({ open, onOpenChange, existing }: { open: boolean; onOpenChang
         <p className="text-sm text-muted-foreground">Track your gym and conditioning work.</p>
       </div>
       <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Program link */}
+        {programs && programs.length > 0 && (
+          <div>
+            <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block flex items-center gap-1.5"><Link2 className="w-3 h-3" /> Link to Program (optional)</label>
+            <select value={formData.programId?.toString() || ""}
+              onChange={e => setFormData({ ...formData, programId: e.target.value ? parseInt(e.target.value) : null })}
+              className="w-full px-3 py-2.5 bg-secondary/50 border border-border/50 rounded-xl text-sm text-foreground outline-none focus:border-blue-500/50">
+              <option value="">— No program —</option>
+              {programs.map(p => <option key={p.id} value={p.id}>{p.name}{p.isActive ? " (Active)" : ""}</option>)}
+            </select>
+          </div>
+        )}
+
         <div className="grid grid-cols-2 gap-3">
           <div className="col-span-2">
             <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Session Type</label>
-            <Select
-              value={formData.sessionType}
-              onChange={v => setFormData({ ...formData, sessionType: v as any })}
-              options={[
-                { label: '💪 Strength', value: 'strength' },
-                { label: '⚡ Power', value: 'power' },
-                { label: '🔥 Conditioning', value: 'conditioning' },
-                { label: '🌀 Mixed', value: 'mixed' },
-              ]}
-            />
+            <Select value={formData.sessionType} onChange={v => setFormData({ ...formData, sessionType: v as any })}
+              options={[{ label: '💪 Strength', value: 'strength' }, { label: '⚡ Power', value: 'power' }, { label: '🔥 Conditioning', value: 'conditioning' }, { label: '🌀 Mixed', value: 'mixed' }]} />
           </div>
           <div>
             <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Date</label>
@@ -643,7 +639,7 @@ function SCDialog({ open, onOpenChange, existing }: { open: boolean; onOpenChang
 
         <div>
           <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Session Focus</label>
-          <Input required value={formData.sessionFocus} onChange={e => setFormData({ ...formData, sessionFocus: e.target.value })} placeholder="e.g. Lower Body Strength, Explosive Power, Circuits..." />
+          <Input required value={formData.sessionFocus} onChange={e => setFormData({ ...formData, sessionFocus: e.target.value })} placeholder="e.g. Lower Body Strength, Power Clean, Circuits..." />
           <div className="flex flex-wrap gap-1.5 mt-2">
             {FOCUS_PRESETS.map(p => (
               <button key={p} type="button" onClick={() => setFormData({ ...formData, sessionFocus: p })}
@@ -657,8 +653,7 @@ function SCDialog({ open, onOpenChange, existing }: { open: boolean; onOpenChang
             <label className="text-xs font-bold text-muted-foreground uppercase">RPE (1–10)</label>
             <span className={`text-sm font-bold ${formData.rpe >= 8 ? "text-red-400" : formData.rpe >= 6 ? "text-orange-400" : "text-yellow-400"}`}>{formData.rpe}/10</span>
           </div>
-          <input type="range" min="1" max="10" value={formData.rpe}
-            onChange={e => setFormData({ ...formData, rpe: parseInt(e.target.value) })}
+          <input type="range" min="1" max="10" value={formData.rpe} onChange={e => setFormData({ ...formData, rpe: parseInt(e.target.value) })}
             className={`w-full ${formData.rpe >= 8 ? "accent-red-500" : formData.rpe >= 6 ? "accent-orange-500" : "accent-yellow-500"}`} />
           <div className="flex justify-between text-[10px] text-muted-foreground"><span>Easy</span><span>All out</span></div>
         </div>
@@ -673,20 +668,8 @@ function SCDialog({ open, onOpenChange, existing }: { open: boolean; onOpenChang
             <div className="text-xs font-bold text-red-400 uppercase">Conditioning Details</div>
             <div>
               <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Type</label>
-              <Select
-                value={formData.conditioningType}
-                onChange={v => setFormData({ ...formData, conditioningType: v })}
-                options={[
-                  { label: '— None —', value: '' },
-                  { label: 'Assault Bike', value: 'Assault Bike' },
-                  { label: 'Rowing', value: 'Rowing' },
-                  { label: 'Running', value: 'Running' },
-                  { label: 'Circuits', value: 'Circuits' },
-                  { label: 'Sled', value: 'Sled' },
-                  { label: 'Wrestling Drills', value: 'Wrestling Drills' },
-                  { label: 'Other', value: 'Other' },
-                ]}
-              />
+              <Select value={formData.conditioningType} onChange={v => setFormData({ ...formData, conditioningType: v })}
+                options={[{ label: '— None —', value: '' }, { label: 'Assault Bike', value: 'Assault Bike' }, { label: 'Rowing', value: 'Rowing' }, { label: 'Running', value: 'Running' }, { label: 'Circuits', value: 'Circuits' }, { label: 'Sled', value: 'Sled' }, { label: 'Wrestling Drills', value: 'Wrestling Drills' }, { label: 'Other', value: 'Other' }]} />
             </div>
             <div>
               <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Intervals / Details</label>
@@ -698,8 +681,7 @@ function SCDialog({ open, onOpenChange, existing }: { open: boolean; onOpenChang
                 <span className="text-sm font-bold text-red-400">{formData.conditioningEffort || "—"}</span>
               </div>
               <input type="range" min="1" max="10" value={formData.conditioningEffort || 7}
-                onChange={e => setFormData({ ...formData, conditioningEffort: parseInt(e.target.value) })}
-                className="w-full accent-red-500" />
+                onChange={e => setFormData({ ...formData, conditioningEffort: parseInt(e.target.value) })} className="w-full accent-red-500" />
             </div>
           </div>
         )}

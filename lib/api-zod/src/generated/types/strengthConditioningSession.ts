@@ -21,4 +21,5 @@ export interface StrengthConditioningSession {
   wentWell?: string | null;
   needsWork?: string | null;
   notes?: string | null;
+  programId?: number | null;
 }

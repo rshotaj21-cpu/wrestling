@@ -20,4 +20,5 @@ export interface CreateStrengthConditioningSession {
   wentWell?: string | null;
   needsWork?: string | null;
   notes?: string | null;
+  programId?: number | null;
 }

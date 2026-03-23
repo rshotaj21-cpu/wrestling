@@ -348,6 +348,7 @@ export interface StrengthConditioningSession {
   wentWell?: string | null;
   needsWork?: string | null;
   notes?: string | null;
+  programId?: number | null;
 }
 
 export type CreateStrengthConditioningSessionSessionType =
@@ -373,6 +374,7 @@ export interface CreateStrengthConditioningSession {
   wentWell?: string | null;
   needsWork?: string | null;
   notes?: string | null;
+  programId?: number | null;
 }
 
 export type GameTreeEntryCategory =

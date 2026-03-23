@@ -42,11 +42,11 @@ artifacts-monorepo/
 - **Sessions**: Log training sessions with duration, rating, type, wentWell/needsWork notes; inline sparring creation (create + link a sparring session in the same dialog); link existing sparring sessions to a training session
 - **Sparring**: Track sparring rounds, round duration, endurance/rounds ratings; linked to training sessions
 - **Techniques**: Log techniques by category (takedown, scramble, etc.) with reps in sparring and success rate
-- **Calendar**: Monthly calendar view of sessions with week/month/year counts
+- **Calendar**: Monthly/yearly calendar view with sparring rounds total, training hours (from durationMinutes), sparring hours (rounds × roundDurationSeconds), plus session counts for all types
 - **Focus**: Drill timer + rep tracker for focused technique training
 - **Competitions**: Track events with wins, losses, total matches, weight class, result
-- **Wrestling Systems / Game Tree** (at `/game-tree`): Two tabs — "My Systems" (flowchart nodes: Attack → Opp Reacts → Counter → Finish, grouped by primary technique, filterable by category) and "AI Builder" (generates 4-6 technique chains via OpenAI GPT from a text prompt, toggle-select and bulk-save)
-- **S&C** (at `/strength-conditioning`): Two tabs — "Session Log" (RPE bar, conditioning details, strength tracking) and "Programs" (multi-week program builder with week-by-week exercise planner, set active program)
+- **Wrestling Systems / Game Tree** (at `/game-tree`): Two tabs — "My Systems" (flowchart nodes: Attack → Opp Reacts → Counter → Finish, grouped by primary technique, filterable by category) and "AI Builder" (generates 4-6 technique chains via OpenAI GPT from a text prompt, toggle-select and bulk-save). Chain creation dialog has step-by-step UI: category cards, body position selector, technique/reaction/counter suggestions by category, live chain preview
+- **S&C** (at `/strength-conditioning`): Two tabs — "Session Log" (RPE bar, conditioning details, strength tracking, optional link to a program) and "Programs" (multi-week program builder with day-by-day planner per week: toggle Mon–Sun training days, enter focus + exercises per day; set active program; programId FK stored in sessions)
 - **Stats**: Analytics and YTD stats
 - **1-2-1**: Coach sessions tracker
 - **Goals**: Goals & gratitude tracker

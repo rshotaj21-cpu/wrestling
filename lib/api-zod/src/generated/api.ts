@@ -617,6 +617,7 @@ export const GetStrengthConditioningSessionsResponseItem = zod.object({
   wentWell: zod.string().nullish(),
   needsWork: zod.string().nullish(),
   notes: zod.string().nullish(),
+  programId: zod.number().nullish(),
 });
 export const GetStrengthConditioningSessionsResponse = zod.array(
   GetStrengthConditioningSessionsResponseItem,
@@ -635,6 +636,7 @@ export const CreateStrengthConditioningSessionBody = zod.object({
   wentWell: zod.string().nullish(),
   needsWork: zod.string().nullish(),
   notes: zod.string().nullish(),
+  programId: zod.number().nullish(),
 });
 
 export const GetStrengthConditioningSessionParams = zod.object({
@@ -655,6 +657,7 @@ export const GetStrengthConditioningSessionResponse = zod.object({
   wentWell: zod.string().nullish(),
   needsWork: zod.string().nullish(),
   notes: zod.string().nullish(),
+  programId: zod.number().nullish(),
 });
 
 export const UpdateStrengthConditioningSessionParams = zod.object({
@@ -674,6 +677,7 @@ export const UpdateStrengthConditioningSessionBody = zod.object({
   wentWell: zod.string().nullish(),
   needsWork: zod.string().nullish(),
   notes: zod.string().nullish(),
+  programId: zod.number().nullish(),
 });
 
 export const UpdateStrengthConditioningSessionResponse = zod.object({
@@ -690,6 +694,7 @@ export const UpdateStrengthConditioningSessionResponse = zod.object({
   wentWell: zod.string().nullish(),
   needsWork: zod.string().nullish(),
   notes: zod.string().nullish(),
+  programId: zod.number().nullish(),
 });
 
 export const DeleteStrengthConditioningSessionParams = zod.object({

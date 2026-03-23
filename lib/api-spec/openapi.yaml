@@ -1358,6 +1358,9 @@ components:
         notes:
           type: string
           nullable: true
+        programId:
+          type: integer
+          nullable: true
       required: [id, date, sessionType, sessionFocus, durationMinutes, rpe]
 
     CreateStrengthConditioningSession:
@@ -1395,6 +1398,9 @@ components:
           nullable: true
         notes:
           type: string
+          nullable: true
+        programId:
+          type: integer
           nullable: true
       required: [date, sessionType, sessionFocus, durationMinutes, rpe]
 
