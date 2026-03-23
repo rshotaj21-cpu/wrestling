@@ -500,7 +500,7 @@ function SCCard({ session, onEdit }: { session: StrengthConditioningSession; onE
               <span className="flex items-center gap-1"><Zap className="w-3.5 h-3.5" /> {session.durationMinutes} min</span>
             </div>
           </div>
-          <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity ml-2">
+          <div className="flex gap-1 opacity-60 hover:opacity-100 transition-opacity ml-2">
             <button onClick={onEdit} className="p-2 text-muted-foreground hover:text-foreground hover:bg-white/5 rounded-lg"><Edit2 className="w-4 h-4" /></button>
             <button onClick={handleDelete} className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg"><Trash2 className="w-4 h-4" /></button>
           </div>

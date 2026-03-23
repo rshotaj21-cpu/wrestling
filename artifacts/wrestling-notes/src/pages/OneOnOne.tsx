@@ -109,7 +109,7 @@ function OOOCard({ session, onEdit }: { session: OneOnOneSession; onEdit: () => 
           </div>
           <h3 className="text-xl font-bold">Session with {session.coachName}</h3>
         </div>
-        <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="flex gap-1 opacity-60 hover:opacity-100 transition-opacity">
           <button onClick={onEdit} className="p-2 text-muted-foreground hover:text-foreground hover:bg-white/5 rounded-lg">
             <Edit2 className="w-4 h-4" />
           </button>

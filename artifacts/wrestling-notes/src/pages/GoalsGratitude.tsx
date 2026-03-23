@@ -192,7 +192,7 @@ function GoalCard({ goal, onEdit }: { goal: Goal; onEdit: () => void }) {
           {goal.targetDate && <span className="text-[10px] text-muted-foreground">by {formatDate(goal.targetDate)}</span>}
         </div>
       </div>
-      <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+      <div className="flex gap-1 opacity-60 hover:opacity-100 transition-opacity shrink-0">
         <button onClick={onEdit} className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-white/5 rounded-lg">
           <Edit2 className="w-3.5 h-3.5" />
         </button>
@@ -232,7 +232,7 @@ function GratitudeCard({ entry, onEdit }: { entry: GratitudeEntry; onEdit: () =>
             <span className="text-xs px-2 py-0.5 bg-secondary/50 rounded-full">{moodInfo.emoji} {moodInfo.label}</span>
           )}
         </div>
-        <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+        <div className="flex gap-1 opacity-60 hover:opacity-100 transition-opacity shrink-0">
           <button onClick={onEdit} className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-white/5 rounded-lg">
             <Edit2 className="w-3.5 h-3.5" />
           </button>

@@ -264,7 +264,7 @@ function FocusCard({ session, isTimerActive, onToggleTimer, onEdit, onDelete, on
         </div>
       )}
 
-      <div className="absolute top-3 right-3 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+      <div className="absolute top-3 right-3 flex gap-1 opacity-60 hover:opacity-100 transition-opacity">
         <button onClick={onEdit} className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-white/5 rounded-lg">
           <Edit2 className="w-3.5 h-3.5" />
         </button>

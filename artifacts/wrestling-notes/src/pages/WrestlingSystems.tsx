@@ -469,7 +469,7 @@ function FlowChainCard({ entry, onEdit }: { entry: GameTreeEntry; onEdit: () => 
           )}
         </div>
 
-        <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 mt-1">
+        <div className="flex gap-1 opacity-60 hover:opacity-100 transition-opacity shrink-0 mt-1">
           <button onClick={onEdit} className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-white/5 rounded-lg">
             <Edit2 className="w-3.5 h-3.5" />
           </button>
