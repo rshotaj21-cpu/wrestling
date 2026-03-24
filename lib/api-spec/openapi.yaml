@@ -1429,7 +1429,7 @@ components:
           nullable: true
         category:
           type: string
-          enum: [offense, defense, scramble, setups]
+          enum: [offense, defense, scramble, setups, top_work, bottom_work]
         createdAt:
           type: string
           format: date-time
@@ -1452,7 +1452,7 @@ components:
           nullable: true
         category:
           type: string
-          enum: [offense, defense, scramble, setups]
+          enum: [offense, defense, scramble, setups, top_work, bottom_work]
       required: [primaryTechnique, opponentReaction, counter, category]
 
     Goal:

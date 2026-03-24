@@ -724,7 +724,14 @@ export const GetGameTreeResponseItem = zod.object({
   counter: zod.string(),
   followUp: zod.string().nullish(),
   notes: zod.string().nullish(),
-  category: zod.enum(["offense", "defense", "scramble", "setups"]),
+  category: zod.enum([
+    "offense",
+    "defense",
+    "scramble",
+    "setups",
+    "top_work",
+    "bottom_work",
+  ]),
   createdAt: zod.date(),
 });
 export const GetGameTreeResponse = zod.array(GetGameTreeResponseItem);
@@ -735,7 +742,14 @@ export const CreateGameTreeEntryBody = zod.object({
   counter: zod.string(),
   followUp: zod.string().nullish(),
   notes: zod.string().nullish(),
-  category: zod.enum(["offense", "defense", "scramble", "setups"]),
+  category: zod.enum([
+    "offense",
+    "defense",
+    "scramble",
+    "setups",
+    "top_work",
+    "bottom_work",
+  ]),
 });
 
 export const UpdateGameTreeEntryParams = zod.object({
@@ -748,7 +762,14 @@ export const UpdateGameTreeEntryBody = zod.object({
   counter: zod.string(),
   followUp: zod.string().nullish(),
   notes: zod.string().nullish(),
-  category: zod.enum(["offense", "defense", "scramble", "setups"]),
+  category: zod.enum([
+    "offense",
+    "defense",
+    "scramble",
+    "setups",
+    "top_work",
+    "bottom_work",
+  ]),
 });
 
 export const UpdateGameTreeEntryResponse = zod.object({
@@ -758,7 +779,14 @@ export const UpdateGameTreeEntryResponse = zod.object({
   counter: zod.string(),
   followUp: zod.string().nullish(),
   notes: zod.string().nullish(),
-  category: zod.enum(["offense", "defense", "scramble", "setups"]),
+  category: zod.enum([
+    "offense",
+    "defense",
+    "scramble",
+    "setups",
+    "top_work",
+    "bottom_work",
+  ]),
   createdAt: zod.date(),
 });
 

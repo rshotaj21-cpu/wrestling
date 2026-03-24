@@ -393,6 +393,8 @@ export const GameTreeEntryCategory = {
   defense: "defense",
   scramble: "scramble",
   setups: "setups",
+  top_work: "top_work",
+  bottom_work: "bottom_work",
 } as const;
 
 export interface GameTreeEntry {
@@ -414,6 +416,8 @@ export const CreateGameTreeEntryCategory = {
   defense: "defense",
   scramble: "scramble",
   setups: "setups",
+  top_work: "top_work",
+  bottom_work: "bottom_work",
 } as const;
 
 export interface CreateGameTreeEntry {
