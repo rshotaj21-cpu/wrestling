@@ -13,6 +13,7 @@ import gameTreeRouter from "./gameTree";
 import goalsGratitudeRouter from "./goalsGratitude";
 import scProgramsRouter from "./scPrograms";
 import systemsGenerateRouter from "./systemsGenerate";
+import programsGenerateRouter from "./programsGenerate";
 
 const router: IRouter = Router();
 
@@ -30,5 +31,6 @@ router.use(gameTreeRouter);
 router.use(goalsGratitudeRouter);
 router.use(scProgramsRouter);
 router.use(systemsGenerateRouter);
+router.use(programsGenerateRouter);
 
 export default router;

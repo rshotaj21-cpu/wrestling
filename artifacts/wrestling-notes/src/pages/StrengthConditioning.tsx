@@ -5,7 +5,7 @@ import {
   useGetScPrograms, useCreateScProgram, useUpdateScProgram, useDeleteScProgram,
   StrengthConditioningSession, ScProgram,
 } from "@workspace/api-client-react";
-import { Dumbbell, Plus, Trash2, Edit2, Flame, Clock, Zap, ChevronDown, ChevronUp, CalendarDays, CheckCircle2, Circle, Trophy, Target, Link2 } from "lucide-react";
+import { Dumbbell, Plus, Trash2, Edit2, Flame, Clock, Zap, ChevronDown, ChevronUp, CalendarDays, CheckCircle2, Circle, Trophy, Target, Link2, Sparkles, Loader2, Info, ChevronRight } from "lucide-react";
 import { Dialog, Input, Textarea, Select, Button } from "@/components/ui/DialogComponents";
 import { formatDate } from "@/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
@@ -301,6 +301,30 @@ const emptyWeek = (weekNum: number): WeekPlan => ({
   days: Object.fromEntries(DAYS.map(d => [d, emptyDayPlan()]))
 });
 
+const EXPERIENCE_OPTIONS = [
+  { value: "beginner",     label: "Beginner",     desc: "< 2 years lifting" },
+  { value: "intermediate", label: "Intermediate",  desc: "2–5 years" },
+  { value: "advanced",     label: "Advanced",      desc: "5+ years" },
+  { value: "elite",        label: "Elite",         desc: "Competitive athlete" },
+];
+
+const GOAL_OPTIONS = [
+  { value: "max_strength", label: "Max Strength",   desc: "Heavier loads, triples & doubles", emoji: "🏋️" },
+  { value: "power",        label: "Explosive Power", desc: "Speed-strength, power cleans",    emoji: "⚡" },
+  { value: "in_season",    label: "In-Season",       desc: "Maintain, avoid fatigue",          emoji: "🤼" },
+  { value: "peak",         label: "Pre-Comp Peak",   desc: "Taper & sharpen for competition",  emoji: "🏆" },
+  { value: "fitness",      label: "Base Fitness",    desc: "General strength & conditioning",  emoji: "💪" },
+];
+
+const PR_FIELDS = [
+  { key: "squat",       label: "Back Squat" },
+  { key: "deadlift",    label: "Deadlift" },
+  { key: "bench",       label: "Bench Press" },
+  { key: "powerClean",  label: "Power Clean" },
+  { key: "rdl",         label: "Romanian Deadlift" },
+  { key: "ohp",         label: "Overhead Press" },
+] as const;
+
 function ProgramDialog({ open, onOpenChange, existing }: { open: boolean; onOpenChange: (o: boolean) => void; existing?: ScProgram }) {
   const existingPlan = parseWeeklyPlan(existing?.weeklyPlan);
   const numWeeks = existing?.durationWeeks || 4;
@@ -314,10 +338,29 @@ function ProgramDialog({ open, onOpenChange, existing }: { open: boolean; onOpen
       };
     });
 
-  const [formData, setFormData] = useState({ name: existing?.name || "", description: existing?.description || "", durationWeeks: numWeeks, isActive: existing?.isActive || false });
+  const [formData, setFormData] = useState({
+    name: existing?.name || "",
+    description: existing?.description || "",
+    durationWeeks: numWeeks,
+    isActive: existing?.isActive || false,
+  });
   const [weeks, setWeeks] = useState<WeekPlan[]>(buildWeeks(numWeeks, existingPlan));
   const [selectedWeek, setSelectedWeek] = useState(0);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
+
+  const [profile, setProfile] = useState({
+    experienceLevel: "intermediate",
+    primaryGoal: "power",
+    daysPerWeek: 3,
+  });
+  const [prs, setPrs] = useState<Record<string, string>>({
+    squat: "", deadlift: "", bench: "", powerClean: "", rdl: "", ohp: "",
+  });
+  const [aiGenerating, setAiGenerating] = useState(false);
+  const [aiError, setAiError] = useState("");
+  const [aiGenerated, setAiGenerated] = useState(false);
+  const [showProfile, setShowProfile] = useState(true);
+  const [showPlan, setShowPlan] = useState(false);
 
   const createM = useCreateScProgram();
   const updateM = useUpdateScProgram();
@@ -343,28 +386,78 @@ function ProgramDialog({ open, onOpenChange, existing }: { open: boolean; onOpen
     }));
   };
 
+  const generatePlan = async () => {
+    if (!formData.name) { setAiError("Enter a program name first."); return; }
+    setAiGenerating(true);
+    setAiError("");
+    try {
+      const parsedPrs: Record<string, number> = {};
+      for (const f of PR_FIELDS) {
+        const v = parseFloat(prs[f.key]);
+        if (!isNaN(v) && v > 0) parsedPrs[f.key] = v;
+      }
+      const res = await fetch("/api/programs/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: formData.name,
+          durationWeeks: formData.durationWeeks,
+          daysPerWeek: profile.daysPerWeek,
+          experienceLevel: profile.experienceLevel,
+          primaryGoal: profile.primaryGoal,
+          prs: parsedPrs,
+        }),
+      });
+      if (!res.ok) throw new Error("AI failed");
+      const data = await res.json();
+      if (data.weeks) {
+        setWeeks(buildWeeks(formData.durationWeeks, data));
+        setAiGenerated(true);
+        setShowPlan(true);
+        setShowProfile(false);
+      }
+    } catch {
+      setAiError("AI generation failed. You can still plan the program manually below.");
+      setShowPlan(true);
+    } finally {
+      setAiGenerating(false);
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const weeklyPlan = JSON.stringify({ weeks });
-    const payload = { name: formData.name, description: formData.description || null, durationWeeks: formData.durationWeeks, isActive: formData.isActive, weeklyPlan };
-    const invalidate = () => { queryClient.invalidateQueries({ queryKey: ["/api/sc-programs"] }); onOpenChange(false); };
+    const payload = {
+      name: formData.name,
+      description: formData.description || null,
+      durationWeeks: formData.durationWeeks,
+      isActive: formData.isActive,
+      weeklyPlan,
+    };
+    const invalidate = () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/sc-programs"] });
+      onOpenChange(false);
+    };
     if (existing) { updateM.mutate({ id: existing.id, data: payload }, { onSuccess: invalidate }); }
     else { createM.mutate({ data: payload }, { onSuccess: invalidate }); }
   };
 
   const isPending = createM.isPending || updateM.isPending;
   const curWeek = weeks[selectedWeek];
+  const hasAnyPr = Object.values(prs).some(v => v && parseFloat(v) > 0);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <div className="mb-4">
         <h2 className="text-2xl font-display font-bold">{existing ? "Edit Program" : "New Program"}</h2>
-        <p className="text-sm text-muted-foreground">Plan your training week by week, day by day.</p>
+        <p className="text-sm text-muted-foreground">Build a smart, periodised plan tailored to your PRs and goals.</p>
       </div>
       <form onSubmit={handleSubmit} className="space-y-4">
+
+        {/* Name + Duration + Active */}
         <div>
           <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Program Name</label>
-          <Input required value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} placeholder="e.g. 4-Week Comp Prep, Off-Season Strength Block" />
+          <Input required value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} placeholder="e.g. 6-Week Comp Prep, Off-Season Power Block" />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
@@ -382,67 +475,188 @@ function ProgramDialog({ open, onOpenChange, existing }: { open: boolean; onOpen
         </div>
         <div>
           <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Description (optional)</label>
-          <Input value={formData.description} onChange={e => setFormData({ ...formData, description: e.target.value })} placeholder="e.g. Focus on power for wrestling season" />
+          <Input value={formData.description} onChange={e => setFormData({ ...formData, description: e.target.value })} placeholder="e.g. Wrestling comp season power focus" />
         </div>
 
-        {/* Week selector */}
-        <div>
-          <label className="text-xs font-bold text-muted-foreground uppercase mb-2 block">Weekly Plan</label>
-          <div className="flex flex-wrap gap-1.5 mb-3">
-            {weeks.map((w, i) => {
-              const daysActive = Object.values(w.days).filter(d => d.active).length;
-              return (
-                <button key={i} type="button" onClick={() => { setSelectedWeek(i); setSelectedDay(null); }}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${selectedWeek === i ? "bg-blue-500/20 text-blue-400 border border-blue-500/30" : "bg-secondary/50 text-muted-foreground hover:text-foreground"}`}>
-                  Wk {i + 1}
-                  {daysActive > 0 && <span className="w-1.5 h-1.5 bg-blue-400 rounded-full" />}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Day toggles for selected week */}
-          <div className="bg-secondary/20 border border-border/40 rounded-xl p-3">
-            <p className="text-[10px] font-bold text-muted-foreground uppercase mb-2">Week {selectedWeek + 1} — Select training days</p>
-            <div className="grid grid-cols-7 gap-1 mb-3">
-              {DAYS.map((day, i) => {
-                const isActive = curWeek?.days[day]?.active;
-                return (
-                  <button key={day} type="button" onClick={() => { toggleDay(day); setSelectedDay(day); }}
-                    className={`py-2 rounded-lg text-[10px] font-bold transition-all text-center ${isActive ? "bg-blue-500 text-white" : "bg-secondary/50 text-muted-foreground hover:bg-secondary"}`}>
-                    {DAY_SHORT[i]}
-                  </button>
-                );
-              })}
+        {/* Athlete Profile Section */}
+        <div className="border border-blue-500/20 rounded-2xl overflow-hidden">
+          <button type="button" onClick={() => setShowProfile(!showProfile)}
+            className="w-full flex items-center justify-between p-4 bg-blue-500/5 hover:bg-blue-500/10 transition-colors">
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-blue-400" />
+              <span className="font-bold text-sm">Athlete Profile & PRs</span>
+              <span className="text-[10px] bg-blue-500/20 text-blue-400 px-1.5 py-0.5 rounded-full font-bold">For AI generation</span>
             </div>
+            {showProfile ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
+          </button>
 
-            {/* Show day detail if a day is selected and active */}
-            {selectedDay && curWeek?.days[selectedDay]?.active && (
-              <div className="space-y-2 border-t border-border/30 pt-3">
-                <div className="text-xs font-bold text-blue-400">{selectedDay}</div>
-                <div>
-                  <label className="text-[10px] font-bold text-muted-foreground uppercase mb-1 block">Focus / Session Type</label>
-                  <Input value={curWeek.days[selectedDay].focus}
-                    onChange={e => updateDayField(selectedDay, "focus", e.target.value)}
-                    placeholder="e.g. Lower Body, Upper Pull, Power Clean" />
-                </div>
-                <div>
-                  <label className="text-[10px] font-bold text-muted-foreground uppercase mb-1 block">Exercises (sets × reps @ load)</label>
-                  <textarea
-                    value={curWeek.days[selectedDay].workout}
-                    onChange={e => updateDayField(selectedDay, "workout", e.target.value)}
-                    rows={5}
-                    placeholder={"Squat: 4×5 @ 120kg\nDeadlift: 3×3 @ 150kg\nRDL: 3×8 @ 80kg\nGlute Bridge: 3×15"}
-                    className="w-full px-3 py-2 bg-secondary/50 border border-border/50 rounded-xl text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-blue-500/50 resize-none font-mono"
-                  />
+          {showProfile && (
+            <div className="p-4 space-y-4 border-t border-blue-500/10">
+              {/* Experience */}
+              <div>
+                <label className="text-xs font-bold text-muted-foreground uppercase mb-2 block">Experience Level</label>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {EXPERIENCE_OPTIONS.map(opt => (
+                    <button key={opt.value} type="button" onClick={() => setProfile(p => ({ ...p, experienceLevel: opt.value }))}
+                      className={`p-2.5 rounded-xl border text-left transition-all ${profile.experienceLevel === opt.value ? "bg-blue-500/15 border-blue-500/40 text-blue-400" : "bg-secondary/30 border-border/40 text-muted-foreground hover:border-border"}`}>
+                      <div className={`text-xs font-bold ${profile.experienceLevel === opt.value ? "text-blue-400" : "text-foreground"}`}>{opt.label}</div>
+                      <div className="text-[10px] text-muted-foreground">{opt.desc}</div>
+                    </button>
+                  ))}
                 </div>
               </div>
-            )}
 
-            {!selectedDay && (
-              <p className="text-xs text-muted-foreground text-center italic">Click a day above to plan its workout</p>
-            )}
-          </div>
+              {/* Goal */}
+              <div>
+                <label className="text-xs font-bold text-muted-foreground uppercase mb-2 block">Primary Goal</label>
+                <div className="space-y-1.5">
+                  {GOAL_OPTIONS.map(opt => (
+                    <button key={opt.value} type="button" onClick={() => setProfile(p => ({ ...p, primaryGoal: opt.value }))}
+                      className={`w-full flex items-center gap-3 p-2.5 rounded-xl border text-left transition-all ${profile.primaryGoal === opt.value ? "bg-blue-500/15 border-blue-500/40" : "bg-secondary/30 border-border/40 hover:border-border"}`}>
+                      <span className="text-lg leading-none">{opt.emoji}</span>
+                      <div>
+                        <div className={`text-xs font-bold ${profile.primaryGoal === opt.value ? "text-blue-400" : "text-foreground"}`}>{opt.label}</div>
+                        <div className="text-[10px] text-muted-foreground">{opt.desc}</div>
+                      </div>
+                      {profile.primaryGoal === opt.value && <CheckCircle2 className="w-4 h-4 text-blue-400 ml-auto shrink-0" />}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Training days per week */}
+              <div>
+                <label className="text-xs font-bold text-muted-foreground uppercase mb-2 block">S&C Sessions Per Week</label>
+                <div className="flex gap-2">
+                  {[2, 3, 4, 5].map(n => (
+                    <button key={n} type="button" onClick={() => setProfile(p => ({ ...p, daysPerWeek: n }))}
+                      className={`flex-1 py-2.5 rounded-xl border font-bold text-sm transition-all ${profile.daysPerWeek === n ? "bg-blue-500/20 border-blue-500/40 text-blue-400" : "bg-secondary/30 border-border/40 text-muted-foreground hover:border-border"}`}>
+                      {n}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* PRs */}
+              <div>
+                <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block flex items-center gap-1.5">
+                  1 Rep Max PRs (kg) <span className="text-muted-foreground font-normal normal-case">— optional, used to calculate loads</span>
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  {PR_FIELDS.map(f => (
+                    <div key={f.key}>
+                      <label className="text-[10px] text-muted-foreground mb-1 block">{f.label}</label>
+                      <div className="relative">
+                        <Input
+                          type="number"
+                          min="0"
+                          step="2.5"
+                          value={prs[f.key]}
+                          onChange={e => setPrs(prev => ({ ...prev, [f.key]: e.target.value }))}
+                          placeholder="kg"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                {!hasAnyPr && (
+                  <p className="text-[10px] text-muted-foreground mt-1.5 flex items-center gap-1">
+                    <Info className="w-3 h-3" /> Without PRs, the AI will use RPE ratings instead of % loads.
+                  </p>
+                )}
+              </div>
+
+              {aiError && <p className="text-red-400 text-xs flex items-center gap-1"><Info className="w-3 h-3" />{aiError}</p>}
+
+              <button type="button" onClick={generatePlan} disabled={aiGenerating || !formData.name}
+                className="w-full flex items-center justify-center gap-2 py-3 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white font-bold rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-blue-500/20">
+                {aiGenerating
+                  ? <><Loader2 className="w-4 h-4 animate-spin" /> Generating your program...</>
+                  : <><Sparkles className="w-4 h-4" /> Generate Full Program with AI</>}
+              </button>
+              {!aiGenerating && (
+                <button type="button" onClick={() => { setShowPlan(true); setShowProfile(false); }}
+                  className="w-full text-xs text-muted-foreground hover:text-foreground text-center py-1 transition-colors">
+                  Skip — plan manually instead →
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Weekly Plan Section */}
+        <div className="border border-border/40 rounded-2xl overflow-hidden">
+          <button type="button" onClick={() => setShowPlan(!showPlan)}
+            className="w-full flex items-center justify-between p-4 bg-secondary/20 hover:bg-secondary/30 transition-colors">
+            <div className="flex items-center gap-2">
+              <CalendarDays className="w-4 h-4 text-muted-foreground" />
+              <span className="font-bold text-sm">Weekly Plan</span>
+              {aiGenerated && <span className="text-[10px] bg-green-500/20 text-green-400 px-1.5 py-0.5 rounded-full font-bold">✓ AI Generated</span>}
+            </div>
+            {showPlan ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
+          </button>
+
+          {showPlan && (
+            <div className="p-4 border-t border-border/30 space-y-3">
+              <div className="flex flex-wrap gap-1.5">
+                {weeks.map((w, i) => {
+                  const daysActive = Object.values(w.days).filter(d => d.active).length;
+                  return (
+                    <button key={i} type="button" onClick={() => { setSelectedWeek(i); setSelectedDay(null); }}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${selectedWeek === i ? "bg-blue-500/20 text-blue-400 border border-blue-500/30" : "bg-secondary/50 text-muted-foreground hover:text-foreground"}`}>
+                      Wk {i + 1}
+                      {daysActive > 0 && <span className="w-1.5 h-1.5 bg-blue-400 rounded-full" />}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="bg-secondary/20 border border-border/40 rounded-xl p-3">
+                <p className="text-[10px] font-bold text-muted-foreground uppercase mb-2">Week {selectedWeek + 1} — Training days</p>
+                <div className="grid grid-cols-7 gap-1 mb-3">
+                  {DAYS.map((day, i) => {
+                    const isActive = curWeek?.days[day]?.active;
+                    return (
+                      <button key={day} type="button" onClick={() => { toggleDay(day); setSelectedDay(day); }}
+                        className={`py-2 rounded-lg text-[10px] font-bold transition-all text-center ${isActive ? "bg-blue-500 text-white" : "bg-secondary/50 text-muted-foreground hover:bg-secondary"}`}>
+                        {DAY_SHORT[i]}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {selectedDay && curWeek?.days[selectedDay]?.active && (
+                  <div className="space-y-2 border-t border-border/30 pt-3">
+                    <div className="text-xs font-bold text-blue-400">{selectedDay}</div>
+                    <div>
+                      <label className="text-[10px] font-bold text-muted-foreground uppercase mb-1 block">Session Focus</label>
+                      <Input value={curWeek.days[selectedDay].focus}
+                        onChange={e => updateDayField(selectedDay, "focus", e.target.value)}
+                        placeholder="e.g. Lower Body Power, Upper Pull" />
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-bold text-muted-foreground uppercase mb-1 block">Exercises</label>
+                      <textarea
+                        value={curWeek.days[selectedDay].workout}
+                        onChange={e => updateDayField(selectedDay, "workout", e.target.value)}
+                        rows={6}
+                        placeholder={"Back Squat: 4×5 @80% (112kg)\nDeadlift: 3×3 @85% (128kg)\nRDL: 3×8 @60% (72kg)"}
+                        className="w-full px-3 py-2 bg-secondary/50 border border-border/50 rounded-xl text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-blue-500/50 resize-none font-mono"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {!selectedDay && (
+                  <p className="text-xs text-muted-foreground text-center italic py-2">
+                    {Object.values(curWeek?.days || {}).some(d => d.active)
+                      ? "Click a day above to view or edit its workout"
+                      : "Click a day to enable it and add exercises"}
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
         </div>
 
         <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white" disabled={isPending}>

@@ -63,21 +63,29 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </main>
 
       {/* Mobile Bottom Nav */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 border-t border-border/50 bg-background/95 backdrop-blur-xl pb-safe z-50">
-        <div className="flex items-center justify-around px-1 py-1 overflow-x-auto no-scrollbar">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 border-t border-border/50 bg-background/98 backdrop-blur-xl pb-safe z-50 shadow-[0_-4px_20px_rgba(0,0,0,0.4)]">
+        <div className="flex items-center justify-around px-1 py-2 overflow-x-auto no-scrollbar">
           {navItems.map((item) => {
             const isActive = location === item.href || (item.href !== "/" && location.startsWith(item.href));
             const Icon = item.icon;
             return (
               <Link key={item.href} href={item.href} className="flex-shrink-0">
-                <div className="flex flex-col items-center p-1.5 min-w-[48px] cursor-pointer">
+                <div className="flex flex-col items-center gap-0.5 px-2 py-1.5 min-w-[52px] cursor-pointer relative">
+                  {isActive && (
+                    <span className="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-0.5 bg-primary rounded-full" />
+                  )}
                   <div className={cn(
-                    "p-1.5 rounded-full transition-all duration-300",
-                    isActive ? "bg-primary text-primary-foreground shadow-md shadow-primary/30 -translate-y-0.5" : "text-muted-foreground"
+                    "p-2 rounded-xl transition-all duration-200",
+                    isActive
+                      ? "bg-primary/15 text-primary"
+                      : "text-muted-foreground/70 hover:text-muted-foreground"
                   )}>
-                    <Icon className="w-4 h-4" />
+                    <Icon className={cn("transition-all", isActive ? "w-5 h-5" : "w-4.5 h-4.5")} style={{ width: isActive ? 20 : 18, height: isActive ? 20 : 18 }} />
                   </div>
-                  <span className={cn("text-[8px] mt-0.5 font-medium leading-none", isActive ? "text-primary" : "text-muted-foreground")}>
+                  <span className={cn(
+                    "text-[10px] font-semibold leading-none",
+                    isActive ? "text-primary" : "text-muted-foreground/60"
+                  )}>
                     {item.label}
                   </span>
                 </div>
