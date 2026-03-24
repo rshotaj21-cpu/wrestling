@@ -7,7 +7,7 @@ const router: IRouter = Router();
 
 router.get("/techniques", async (_req, res) => {
   try {
-    const rows = await db.select().from(techniquesTable).orderBy(sql`${techniquesTable.date} DESC`);
+    const rows = await db.select().from(techniquesTable).orderBy(sql`${techniquesTable.createdAt} DESC`);
     res.json(rows);
   } catch (e) {
     res.status(500).json({ error: "Failed to fetch techniques" });

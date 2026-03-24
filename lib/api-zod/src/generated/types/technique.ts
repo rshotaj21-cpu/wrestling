@@ -14,7 +14,8 @@ export interface Technique {
   category: TechniqueCategory;
   repsInSparring?: number | null;
   successRate?: number | null;
+  breakdown?: string | null;
   notes?: string | null;
-  date: Date;
+  videoUrl?: string | null;
   createdAt: Date;
 }

@@ -13,6 +13,7 @@ export interface CreateTechnique {
   category: CreateTechniqueCategory;
   repsInSparring?: number | null;
   successRate?: number | null;
+  breakdown?: string | null;
   notes?: string | null;
-  date: Date;
+  videoUrl?: string | null;
 }

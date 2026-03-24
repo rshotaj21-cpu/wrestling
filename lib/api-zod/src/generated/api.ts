@@ -264,6 +264,9 @@ export const GetTechniquesResponseItem = zod.object({
   sessionId: zod.number().nullish(),
   name: zod.string(),
   category: zod.enum([
+    "neutral",
+    "top",
+    "bottom",
     "takedown",
     "scramble",
     "top_control",
@@ -274,8 +277,9 @@ export const GetTechniquesResponseItem = zod.object({
   ]),
   repsInSparring: zod.number().nullish(),
   successRate: zod.number().nullish(),
+  breakdown: zod.string().nullish(),
   notes: zod.string().nullish(),
-  date: zod.date(),
+  videoUrl: zod.string().nullish(),
   createdAt: zod.date(),
 });
 export const GetTechniquesResponse = zod.array(GetTechniquesResponseItem);
@@ -284,6 +288,9 @@ export const CreateTechniqueBody = zod.object({
   sessionId: zod.number().nullish(),
   name: zod.string(),
   category: zod.enum([
+    "neutral",
+    "top",
+    "bottom",
     "takedown",
     "scramble",
     "top_control",
@@ -294,8 +301,9 @@ export const CreateTechniqueBody = zod.object({
   ]),
   repsInSparring: zod.number().nullish(),
   successRate: zod.number().nullish(),
+  breakdown: zod.string().nullish(),
   notes: zod.string().nullish(),
-  date: zod.date(),
+  videoUrl: zod.string().nullish(),
 });
 
 export const UpdateTechniqueParams = zod.object({
@@ -306,6 +314,9 @@ export const UpdateTechniqueBody = zod.object({
   sessionId: zod.number().nullish(),
   name: zod.string(),
   category: zod.enum([
+    "neutral",
+    "top",
+    "bottom",
     "takedown",
     "scramble",
     "top_control",
@@ -316,8 +327,9 @@ export const UpdateTechniqueBody = zod.object({
   ]),
   repsInSparring: zod.number().nullish(),
   successRate: zod.number().nullish(),
+  breakdown: zod.string().nullish(),
   notes: zod.string().nullish(),
-  date: zod.date(),
+  videoUrl: zod.string().nullish(),
 });
 
 export const UpdateTechniqueResponse = zod.object({
@@ -325,6 +337,9 @@ export const UpdateTechniqueResponse = zod.object({
   sessionId: zod.number().nullish(),
   name: zod.string(),
   category: zod.enum([
+    "neutral",
+    "top",
+    "bottom",
     "takedown",
     "scramble",
     "top_control",
@@ -335,8 +350,9 @@ export const UpdateTechniqueResponse = zod.object({
   ]),
   repsInSparring: zod.number().nullish(),
   successRate: zod.number().nullish(),
+  breakdown: zod.string().nullish(),
   notes: zod.string().nullish(),
-  date: zod.date(),
+  videoUrl: zod.string().nullish(),
   createdAt: zod.date(),
 });
 

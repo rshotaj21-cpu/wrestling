@@ -107,6 +107,9 @@ export type TechniqueCategory =
   (typeof TechniqueCategory)[keyof typeof TechniqueCategory];
 
 export const TechniqueCategory = {
+  neutral: "neutral",
+  top: "top",
+  bottom: "bottom",
   takedown: "takedown",
   scramble: "scramble",
   top_control: "top_control",
@@ -123,8 +126,9 @@ export interface Technique {
   category: TechniqueCategory;
   repsInSparring?: number | null;
   successRate?: number | null;
+  breakdown?: string | null;
   notes?: string | null;
-  date: string;
+  videoUrl?: string | null;
   createdAt: string;
 }
 
@@ -132,6 +136,9 @@ export type CreateTechniqueCategory =
   (typeof CreateTechniqueCategory)[keyof typeof CreateTechniqueCategory];
 
 export const CreateTechniqueCategory = {
+  neutral: "neutral",
+  top: "top",
+  bottom: "bottom",
   takedown: "takedown",
   scramble: "scramble",
   top_control: "top_control",
@@ -147,8 +154,9 @@ export interface CreateTechnique {
   category: CreateTechniqueCategory;
   repsInSparring?: number | null;
   successRate?: number | null;
+  breakdown?: string | null;
   notes?: string | null;
-  date: string;
+  videoUrl?: string | null;
 }
 
 export type CompetitionStyle =

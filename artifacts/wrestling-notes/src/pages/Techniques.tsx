@@ -1,24 +1,33 @@
 import { useState } from "react";
 import { useGetTechniques, useCreateTechnique, useDeleteTechnique, useUpdateTechnique, Technique } from "@workspace/api-client-react";
-import { BookOpen, Plus, Trash2, Medal, Edit2, TrendingUp, TrendingDown, Award } from "lucide-react";
+import { BookOpen, Plus, Trash2, Medal, Edit2, TrendingUp, TrendingDown, Award, Video, ExternalLink, ChevronDown, ChevronUp, ListChecks, StickyNote } from "lucide-react";
 import { Dialog, Input, Textarea, Select, Button } from "@/components/ui/DialogComponents";
 import { useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 
 const CATEGORIES = [
-  { value: "neutral",       label: "Neutral",       color: "text-orange-400",  bg: "bg-orange-400/10",  border: "border-orange-400/20" },
-  { value: "top",           label: "Top",            color: "text-blue-400",    bg: "bg-blue-400/10",    border: "border-blue-400/20" },
-  { value: "bottom",        label: "Bottom",         color: "text-purple-400",  bg: "bg-purple-400/10",  border: "border-purple-400/20" },
-  { value: "tie_up",        label: "Tie Up",         color: "text-yellow-400",  bg: "bg-yellow-400/10",  border: "border-yellow-400/20" },
-  { value: "takedown",      label: "Takedown",       color: "text-orange-400",  bg: "bg-orange-400/10",  border: "border-orange-400/20" },
-  { value: "scramble",      label: "Scramble",       color: "text-green-400",   bg: "bg-green-400/10",   border: "border-green-400/20" },
-  { value: "top_control",   label: "Top Control",    color: "text-blue-400",    bg: "bg-blue-400/10",    border: "border-blue-400/20" },
-  { value: "bottom_defense",label: "Bottom Defense", color: "text-purple-400",  bg: "bg-purple-400/10",  border: "border-purple-400/20" },
-  { value: "leg_attack",    label: "Leg Attack",     color: "text-red-400",     bg: "bg-red-400/10",     border: "border-red-400/20" },
-  { value: "counter",       label: "Counter",        color: "text-teal-400",    bg: "bg-teal-400/10",    border: "border-teal-400/20" },
+  { value: "neutral",        label: "Neutral",        color: "text-orange-400",  bg: "bg-orange-400/10",  border: "border-orange-400/20" },
+  { value: "top",            label: "Top",             color: "text-blue-400",    bg: "bg-blue-400/10",    border: "border-blue-400/20" },
+  { value: "bottom",         label: "Bottom",          color: "text-purple-400",  bg: "bg-purple-400/10",  border: "border-purple-400/20" },
+  { value: "tie_up",         label: "Tie Up",          color: "text-yellow-400",  bg: "bg-yellow-400/10",  border: "border-yellow-400/20" },
+  { value: "takedown",       label: "Takedown",        color: "text-orange-400",  bg: "bg-orange-400/10",  border: "border-orange-400/20" },
+  { value: "scramble",       label: "Scramble",        color: "text-green-400",   bg: "bg-green-400/10",   border: "border-green-400/20" },
+  { value: "top_control",    label: "Top Control",     color: "text-blue-400",    bg: "bg-blue-400/10",    border: "border-blue-400/20" },
+  { value: "bottom_defense", label: "Bottom Defense",  color: "text-purple-400",  bg: "bg-purple-400/10",  border: "border-purple-400/20" },
+  { value: "leg_attack",     label: "Leg Attack",      color: "text-red-400",     bg: "bg-red-400/10",     border: "border-red-400/20" },
+  { value: "counter",        label: "Counter",         color: "text-teal-400",    bg: "bg-teal-400/10",    border: "border-teal-400/20" },
 ];
 
 const getCatMeta = (cat: string) => CATEGORIES.find(c => c.value === cat) || CATEGORIES[0];
+
+const leftBorderColor = (color: string) =>
+  color.includes("orange") ? "#fb923c" :
+  color.includes("blue")   ? "#60a5fa" :
+  color.includes("purple") ? "#c084fc" :
+  color.includes("yellow") ? "#facc15" :
+  color.includes("green")  ? "#4ade80" :
+  color.includes("red")    ? "#f87171" :
+  color.includes("teal")   ? "#2dd4bf" : "#fb923c";
 
 export default function Techniques() {
   const { data: techniques, isLoading } = useGetTechniques();
@@ -29,13 +38,12 @@ export default function Techniques() {
 
   const filtered = techniques?.filter(t => filter === "all" || t.category === filter) || [];
 
-  // Leaderboard: sort by success rate, only those with data
   const ranked = [...(techniques || [])]
     .filter(t => t.successRate !== null && t.successRate !== undefined)
     .sort((a, b) => (b.successRate || 0) - (a.successRate || 0));
 
-  const topMove = ranked[0];
-  const bottomMove = ranked[ranked.length - 1];
+  const topMove      = ranked[0];
+  const bottomMove   = ranked[ranked.length - 1];
   const mostAttempted = [...(techniques || [])].sort((a, b) => (b.repsInSparring || 0) - (a.repsInSparring || 0))[0];
 
   return (
@@ -45,7 +53,7 @@ export default function Techniques() {
           <h1 className="text-3xl font-display font-black uppercase italic flex items-center gap-2">
             <BookOpen className="w-8 h-8 text-primary" /> Arsenal
           </h1>
-          <p className="text-muted-foreground text-sm">Techniques, stats and success rates.</p>
+          <p className="text-muted-foreground text-sm">Techniques, breakdowns and success rates.</p>
         </div>
         <Button onClick={() => setIsAddOpen(true)} className="w-full sm:w-auto">
           <Plus className="w-5 h-5 mr-2" /> Add Technique
@@ -156,14 +164,11 @@ export default function Techniques() {
           {/* Category filter */}
           <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
             <button onClick={() => setFilter("all")} className={`whitespace-nowrap px-4 py-2 rounded-full text-sm font-bold transition-colors ${filter === "all" ? "bg-foreground text-background" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>All</button>
-            {["neutral", "top", "bottom", "tie_up", "takedown", "scramble", "top_control", "bottom_defense", "leg_attack", "counter"].map(cat => {
-              const m = getCatMeta(cat);
-              return (
-                <button key={cat} onClick={() => setFilter(cat)} className={`whitespace-nowrap px-4 py-2 rounded-full text-sm font-bold transition-colors ${filter === cat ? `${m.bg.replace("/10","")}/80 ${m.color}` : "bg-secondary text-muted-foreground hover:text-foreground"}`}>
-                  {m.label}
-                </button>
-              );
-            })}
+            {CATEGORIES.map(cat => (
+              <button key={cat.value} onClick={() => setFilter(cat.value)} className={`whitespace-nowrap px-4 py-2 rounded-full text-sm font-bold transition-colors ${filter === cat.value ? `${cat.bg.replace("/10","")}/80 ${cat.color}` : "bg-secondary text-muted-foreground hover:text-foreground"}`}>
+                {cat.label}
+              </button>
+            ))}
           </div>
 
           {isLoading ? (
@@ -198,6 +203,7 @@ function TechniqueCard({ technique, onEdit }: { technique: Technique; onEdit: ()
   const deleteMutation = useDeleteTechnique();
   const queryClient = useQueryClient();
   const meta = getCatMeta(technique.category);
+  const [showBreakdown, setShowBreakdown] = useState(false);
 
   const handleDelete = () => {
     if (confirm("Delete this technique?")) {
@@ -217,9 +223,10 @@ function TechniqueCard({ technique, onEdit }: { technique: Technique; onEdit: ()
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
-      className={`bg-card border-l-4 border border-border/50 rounded-2xl p-5 group hover:border-primary/30 transition-all`}
-      style={{ borderLeftColor: meta.color.includes("orange") ? "#fb923c" : meta.color.includes("blue") ? "#60a5fa" : meta.color.includes("purple") ? "#c084fc" : meta.color.includes("yellow") ? "#facc15" : meta.color.includes("green") ? "#4ade80" : meta.color.includes("red") ? "#f87171" : meta.color.includes("teal") ? "#2dd4bf" : "#fb923c" }}
+      className="bg-card border-l-4 border border-border/50 rounded-2xl p-5 group hover:border-primary/30 transition-all"
+      style={{ borderLeftColor: leftBorderColor(meta.color) }}
     >
+      {/* Header */}
       <div className="flex justify-between items-start mb-3">
         <div className="flex-1 min-w-0 pr-2">
           <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border mb-2 inline-block ${meta.color} ${meta.bg} ${meta.border}`}>
@@ -227,17 +234,25 @@ function TechniqueCard({ technique, onEdit }: { technique: Technique; onEdit: ()
           </span>
           <h3 className="text-xl font-bold leading-tight">{technique.name}</h3>
         </div>
-        <div className="flex gap-1 opacity-60 hover:opacity-100 transition-opacity">
-          <button onClick={onEdit} className="p-2 text-muted-foreground hover:text-foreground hover:bg-white/5 rounded-lg">
+        <div className="flex gap-1">
+          {technique.videoUrl && (
+            <a href={technique.videoUrl} target="_blank" rel="noopener noreferrer"
+              className="p-2 text-blue-400 hover:text-blue-300 hover:bg-blue-400/10 rounded-lg transition-colors"
+              title="Watch technique video"
+            >
+              <Video className="w-4 h-4" />
+            </a>
+          )}
+          <button onClick={onEdit} className="p-2 text-muted-foreground hover:text-foreground hover:bg-white/5 rounded-lg opacity-60 hover:opacity-100 transition-all">
             <Edit2 className="w-4 h-4" />
           </button>
-          <button onClick={handleDelete} className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg">
+          <button onClick={handleDelete} className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg opacity-60 hover:opacity-100 transition-all">
             <Trash2 className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      {/* Attempts / Finishes */}
+      {/* Stats row */}
       {attempts > 0 && (
         <div className="grid grid-cols-3 gap-3 mb-4 pb-4 border-b border-border/30 text-center">
           <div>
@@ -257,6 +272,7 @@ function TechniqueCard({ technique, onEdit }: { technique: Technique; onEdit: ()
         </div>
       )}
 
+      {/* Success rate bar */}
       {successRate !== null && (
         <div className="mb-3">
           <div className="flex justify-between text-xs mb-1">
@@ -274,8 +290,53 @@ function TechniqueCard({ technique, onEdit }: { technique: Technique; onEdit: ()
         </div>
       )}
 
+      {/* Expandable breakdown */}
+      {technique.breakdown && (
+        <div className="mt-3">
+          <button
+            onClick={() => setShowBreakdown(!showBreakdown)}
+            className="flex items-center gap-1.5 text-xs font-bold text-primary/80 hover:text-primary transition-colors w-full text-left"
+          >
+            <ListChecks className="w-3.5 h-3.5" />
+            Technique Breakdown
+            {showBreakdown ? <ChevronUp className="w-3 h-3 ml-auto" /> : <ChevronDown className="w-3 h-3 ml-auto" />}
+          </button>
+          <AnimatePresence>
+            {showBreakdown && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                className="overflow-hidden"
+              >
+                <div className="mt-2 text-sm text-foreground/80 bg-primary/5 border border-primary/15 rounded-xl px-3 py-2.5 whitespace-pre-wrap leading-relaxed">
+                  {technique.breakdown}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
+
+      {/* Notes */}
       {technique.notes && (
-        <p className="text-sm text-muted-foreground bg-secondary/40 rounded-xl px-3 py-2 border border-border/30 mt-2">{technique.notes}</p>
+        <div className="mt-3 flex items-start gap-1.5">
+          <StickyNote className="w-3.5 h-3.5 text-yellow-400 mt-0.5 shrink-0" />
+          <p className="text-sm text-muted-foreground leading-relaxed">{technique.notes}</p>
+        </div>
+      )}
+
+      {/* Video link */}
+      {technique.videoUrl && (
+        <a
+          href={technique.videoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-blue-400 hover:text-blue-300 transition-colors"
+        >
+          <ExternalLink className="w-3 h-3" />
+          Watch reference video
+        </a>
       )}
     </motion.div>
   );
@@ -283,12 +344,13 @@ function TechniqueCard({ technique, onEdit }: { technique: Technique; onEdit: ()
 
 function TechniqueDialog({ open, onOpenChange, existing }: { open: boolean; onOpenChange: (o: boolean) => void; existing?: Technique }) {
   const [formData, setFormData] = useState({
-    name: existing?.name || "",
-    category: (existing?.category || "neutral") as any,
-    date: existing?.date || new Date().toISOString().split('T')[0],
+    name:          existing?.name          || "",
+    category:      (existing?.category     || "neutral") as any,
     repsInSparring: existing?.repsInSparring ?? 0,
-    successRate: existing?.successRate ?? 0,
-    notes: existing?.notes || "",
+    successRate:   existing?.successRate   ?? 0,
+    breakdown:     existing?.breakdown     || "",
+    notes:         existing?.notes         || "",
+    videoUrl:      existing?.videoUrl      || "",
   });
 
   const createMutation = useCreateTechnique();
@@ -302,10 +364,18 @@ function TechniqueDialog({ open, onOpenChange, existing }: { open: boolean; onOp
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const payload = {
+      ...formData,
+      repsInSparring: formData.repsInSparring || undefined,
+      successRate:    formData.successRate    || undefined,
+      breakdown:      formData.breakdown      || undefined,
+      notes:          formData.notes          || undefined,
+      videoUrl:       formData.videoUrl       || undefined,
+    };
     if (existing) {
-      updateMutation.mutate({ id: existing.id, data: formData }, { onSuccess: invalidate });
+      updateMutation.mutate({ id: existing.id, data: payload }, { onSuccess: invalidate });
     } else {
-      createMutation.mutate({ data: formData }, { onSuccess: invalidate });
+      createMutation.mutate({ data: payload }, { onSuccess: invalidate });
     }
   };
 
@@ -313,51 +383,81 @@ function TechniqueDialog({ open, onOpenChange, existing }: { open: boolean; onOp
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <div className="mb-4">
+      <div className="mb-5">
         <h2 className="text-2xl font-display font-bold">{existing ? "Edit Technique" : "Add Technique"}</h2>
+        <p className="text-sm text-muted-foreground mt-0.5">Build your technique arsenal.</p>
       </div>
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-5">
+
+        {/* Name + Category */}
         <div>
           <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Technique Name</label>
           <Input required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} placeholder="e.g. Blast Double, High Crotch, Granby Roll..." />
         </div>
+
+        <div>
+          <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Category</label>
+          <Select
+            value={formData.category}
+            onChange={v => setFormData({...formData, category: v as any})}
+            options={CATEGORIES.map(c => ({ label: c.label, value: c.value }))}
+          />
+        </div>
+
+        {/* Live Stats */}
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Category</label>
-            <Select
-              value={formData.category}
-              onChange={v => setFormData({...formData, category: v as any})}
-              options={[
-                {label: 'Neutral', value: 'neutral'},
-                {label: 'Top', value: 'top'},
-                {label: 'Bottom', value: 'bottom'},
-                {label: 'Tie Up', value: 'tie_up'},
-                {label: 'Takedown', value: 'takedown'},
-                {label: 'Scramble', value: 'scramble'},
-                {label: 'Top Control', value: 'top_control'},
-                {label: 'Bottom Defense', value: 'bottom_defense'},
-                {label: 'Leg Attack', value: 'leg_attack'},
-                {label: 'Counter', value: 'counter'},
-              ]}
-            />
-          </div>
-          <div>
-            <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Date Learned</label>
-            <Input type="date" required value={formData.date} onChange={e => setFormData({...formData, date: e.target.value})} />
-          </div>
-          <div>
             <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Live Attempts</label>
-            <Input type="number" min="0" value={formData.repsInSparring ?? 0} onChange={e => setFormData({...formData, repsInSparring: parseInt(e.target.value) || 0})} />
+            <Input type="number" min="0" value={formData.repsInSparring ?? 0} onChange={e => setFormData({...formData, repsInSparring: parseInt(e.target.value) || 0})} placeholder="0" />
           </div>
           <div>
-            <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Success Rate (%)</label>
-            <Input type="number" max="100" min="0" value={formData.successRate ?? 0} onChange={e => setFormData({...formData, successRate: parseInt(e.target.value) || 0})} />
+            <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Success Rate %</label>
+            <Input type="number" max="100" min="0" value={formData.successRate ?? 0} onChange={e => setFormData({...formData, successRate: parseInt(e.target.value) || 0})} placeholder="0" />
           </div>
         </div>
+
+        {/* Breakdown */}
         <div>
-          <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Key Cues / Notes</label>
-          <Textarea value={formData.notes} onChange={e => setFormData({...formData, notes: e.target.value})} placeholder="Drive through, keep head up, finish to the hip..." />
+          <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block flex items-center gap-1.5">
+            <ListChecks className="w-3.5 h-3.5 text-primary" />
+            Technique Breakdown
+          </label>
+          <Textarea
+            value={formData.breakdown}
+            onChange={e => setFormData({...formData, breakdown: e.target.value})}
+            placeholder={"Step-by-step breakdown:\n1. Set up with wrist tie...\n2. Drive off the whistle...\n3. Change levels, penetrate...\n4. Drive through and finish to the hip..."}
+            rows={5}
+          />
         </div>
+
+        {/* Notes */}
+        <div>
+          <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block flex items-center gap-1.5">
+            <StickyNote className="w-3.5 h-3.5 text-yellow-400" />
+            Coach Notes / Key Cues
+          </label>
+          <Textarea
+            value={formData.notes}
+            onChange={e => setFormData({...formData, notes: e.target.value})}
+            placeholder="Keep head up, drive through, finish to the hip..."
+            rows={2}
+          />
+        </div>
+
+        {/* Video URL */}
+        <div>
+          <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block flex items-center gap-1.5">
+            <Video className="w-3.5 h-3.5 text-blue-400" />
+            Reference Video Link
+          </label>
+          <Input
+            type="url"
+            value={formData.videoUrl}
+            onChange={e => setFormData({...formData, videoUrl: e.target.value})}
+            placeholder="https://youtube.com/watch?v=..."
+          />
+        </div>
+
         <Button type="submit" className="w-full" disabled={isPending}>
           {isPending ? "Saving..." : existing ? "Save Changes" : "Add to Arsenal"}
         </Button>

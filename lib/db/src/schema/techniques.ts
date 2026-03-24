@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, date, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -9,8 +9,9 @@ export const techniquesTable = pgTable("techniques", {
   category: text("category").notNull(),
   repsInSparring: integer("reps_in_sparring"),
   successRate: integer("success_rate"),
+  breakdown: text("breakdown"),
   notes: text("notes"),
-  date: date("date").notNull(),
+  videoUrl: text("video_url"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

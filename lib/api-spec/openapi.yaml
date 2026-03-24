@@ -1006,23 +1006,26 @@ components:
           type: string
         category:
           type: string
-          enum: [takedown, scramble, top_control, bottom_defense, tie_up, leg_attack, counter]
+          enum: [neutral, top, bottom, takedown, scramble, top_control, bottom_defense, tie_up, leg_attack, counter]
         repsInSparring:
           type: integer
           nullable: true
         successRate:
           type: integer
           nullable: true
+        breakdown:
+          type: string
+          nullable: true
         notes:
           type: string
           nullable: true
-        date:
+        videoUrl:
           type: string
-          format: date
+          nullable: true
         createdAt:
           type: string
           format: date-time
-      required: [id, name, category, date, createdAt]
+      required: [id, name, category, createdAt]
 
     CreateTechnique:
       type: object
@@ -1034,20 +1037,23 @@ components:
           type: string
         category:
           type: string
-          enum: [takedown, scramble, top_control, bottom_defense, tie_up, leg_attack, counter]
+          enum: [neutral, top, bottom, takedown, scramble, top_control, bottom_defense, tie_up, leg_attack, counter]
         repsInSparring:
           type: integer
           nullable: true
         successRate:
           type: integer
           nullable: true
+        breakdown:
+          type: string
+          nullable: true
         notes:
           type: string
           nullable: true
-        date:
+        videoUrl:
           type: string
-          format: date
-      required: [name, category, date]
+          nullable: true
+      required: [name, category]
 
     Competition:
       type: object

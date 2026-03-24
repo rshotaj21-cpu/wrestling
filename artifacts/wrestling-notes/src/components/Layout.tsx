@@ -3,18 +3,18 @@ import { Home, Dumbbell, Swords, BookOpen, Calendar, Target, Trophy, Users, BarC
 import { cn } from "@/lib/utils";
 
 const navItems = [
-  { href: "/", label: "Home", icon: Home },
-  { href: "/sessions", label: "Sessions", icon: Dumbbell },
-  { href: "/sparring", label: "Sparring", icon: Swords },
-  { href: "/strength-conditioning", label: "S&C", icon: Weight },
-  { href: "/techniques", label: "Library", icon: BookOpen },
-  { href: "/focus", label: "Focus", icon: Target },
-  { href: "/game-tree", label: "Systems", icon: Network },
-  { href: "/goals", label: "Goals", icon: Heart },
-  { href: "/calendar", label: "Calendar", icon: Calendar },
-  { href: "/competitions", label: "Comps", icon: Trophy },
-  { href: "/one-on-one", label: "1-2-1", icon: Users },
-  { href: "/stats", label: "Stats", icon: BarChart3 },
+  { href: "/",                      label: "Home",   shortLabel: "Home",  icon: Home },
+  { href: "/sessions",              label: "Sessions", shortLabel: "Train", icon: Dumbbell },
+  { href: "/sparring",              label: "Sparring", shortLabel: "Spar",  icon: Swords },
+  { href: "/strength-conditioning", label: "S&C",    shortLabel: "S&C",   icon: Weight },
+  { href: "/techniques",            label: "Library", shortLabel: "Lib",   icon: BookOpen },
+  { href: "/focus",                 label: "Focus",  shortLabel: "Focus", icon: Target },
+  { href: "/game-tree",             label: "Systems", shortLabel: "Game",  icon: Network },
+  { href: "/goals",                 label: "Goals",  shortLabel: "Goals", icon: Heart },
+  { href: "/calendar",              label: "Calendar", shortLabel: "Cal",  icon: Calendar },
+  { href: "/competitions",          label: "Comps",  shortLabel: "Comps", icon: Trophy },
+  { href: "/one-on-one",            label: "1-2-1",  shortLabel: "1-2-1", icon: Users },
+  { href: "/stats",                 label: "Stats",  shortLabel: "Stats", icon: BarChart3 },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -56,37 +56,38 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 pb-28 md:pb-0 overflow-x-hidden">
+      <main className="flex-1 pb-24 md:pb-0 overflow-x-hidden">
         <div className="max-w-5xl mx-auto w-full p-4 md:p-8">
           {children}
         </div>
       </main>
 
-      {/* Mobile Bottom Nav */}
+      {/* Mobile Bottom Nav — all 12 items, no scrolling */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 border-t border-border/50 bg-background/98 backdrop-blur-xl pb-safe z-50 shadow-[0_-4px_20px_rgba(0,0,0,0.4)]">
-        <div className="flex items-center justify-around px-1 py-2 overflow-x-auto no-scrollbar">
+        <div className="flex items-stretch py-1">
           {navItems.map((item) => {
             const isActive = location === item.href || (item.href !== "/" && location.startsWith(item.href));
             const Icon = item.icon;
             return (
-              <Link key={item.href} href={item.href} className="flex-shrink-0">
-                <div className="flex flex-col items-center gap-0.5 px-2 py-1.5 min-w-[52px] cursor-pointer relative">
+              <Link key={item.href} href={item.href} className="flex-1 min-w-0">
+                <div className={cn(
+                  "flex flex-col items-center justify-center gap-[3px] py-1.5 relative cursor-pointer",
+                )}>
                   {isActive && (
-                    <span className="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-0.5 bg-primary rounded-full" />
+                    <span className="absolute top-0 left-1/2 -translate-x-1/2 w-4 h-[2px] bg-primary rounded-full" />
                   )}
-                  <div className={cn(
-                    "p-2 rounded-xl transition-all duration-200",
-                    isActive
-                      ? "bg-primary/15 text-primary"
-                      : "text-muted-foreground/70 hover:text-muted-foreground"
-                  )}>
-                    <Icon className={cn("transition-all", isActive ? "w-5 h-5" : "w-4.5 h-4.5")} style={{ width: isActive ? 20 : 18, height: isActive ? 20 : 18 }} />
-                  </div>
+                  <Icon
+                    style={{ width: 16, height: 16 }}
+                    className={cn(
+                      "transition-colors",
+                      isActive ? "text-primary" : "text-muted-foreground/55"
+                    )}
+                  />
                   <span className={cn(
-                    "text-[10px] font-semibold leading-none",
-                    isActive ? "text-primary" : "text-muted-foreground/60"
+                    "text-[8px] font-semibold leading-none tracking-tight",
+                    isActive ? "text-primary" : "text-muted-foreground/55"
                   )}>
-                    {item.label}
+                    {item.shortLabel}
                   </span>
                 </div>
               </Link>

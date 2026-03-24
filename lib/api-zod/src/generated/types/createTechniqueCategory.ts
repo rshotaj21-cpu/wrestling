@@ -10,6 +10,9 @@ export type CreateTechniqueCategory =
   (typeof CreateTechniqueCategory)[keyof typeof CreateTechniqueCategory];
 
 export const CreateTechniqueCategory = {
+  neutral: "neutral",
+  top: "top",
+  bottom: "bottom",
   takedown: "takedown",
   scramble: "scramble",
   top_control: "top_control",
