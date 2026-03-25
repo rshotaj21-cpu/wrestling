@@ -4,53 +4,93 @@ import {
   useGetSparringSessions, useCreateSparringSession, useUpdateSparringSession,
   Session, SparringSession
 } from "@workspace/api-client-react";
-import { Plus, Trash2, Dumbbell, Star, Calendar as CalendarIcon, Clock, Edit2, Swords, ChevronDown, ChevronUp, Link2 } from "lucide-react";
+import {
+  Plus, Trash2, Dumbbell, Star, Calendar as CalendarIcon, Clock, Edit2,
+  Swords, ChevronDown, ChevronUp, LayoutList, Kanban as KanbanIcon,
+  ChevronLeft, ChevronRight,
+} from "lucide-react";
 import { Dialog, Input, Textarea, Select, Button } from "@/components/ui/DialogComponents";
 import { formatDate } from "@/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 
-const SESSION_TYPE_META: Record<string, { label: string; color: string; border: string; badge: string }> = {
-  training:         { label: "Training",   color: "border-l-blue-500",   border: "border-l-4", badge: "bg-blue-500/10 text-blue-400 border-blue-500/20" },
-  drilling:         { label: "Drilling",   color: "border-l-indigo-500", border: "border-l-4", badge: "bg-indigo-500/10 text-indigo-400 border-indigo-500/20" },
-  competition_prep: { label: "Comp Prep",  color: "border-l-orange-500", border: "border-l-4", badge: "bg-orange-500/10 text-orange-400 border-orange-500/20" },
-  technique:        { label: "Technique",  color: "border-l-purple-500", border: "border-l-4", badge: "bg-purple-500/10 text-purple-400 border-purple-500/20" },
+/* ─── Types ─────────────────────────────────────────────────────────────── */
+
+const SESSION_TYPE_META: Record<string, { label: string; color: string; border: string; badge: string; hex: string }> = {
+  training:         { label: "Training",  color: "border-l-blue-500",   border: "border-l-4", badge: "bg-blue-500/10 text-blue-400 border-blue-500/20",   hex: "#3b82f6" },
+  drilling:         { label: "Drilling",  color: "border-l-indigo-500", border: "border-l-4", badge: "bg-indigo-500/10 text-indigo-400 border-indigo-500/20", hex: "#6366f1" },
+  competition_prep: { label: "Comp Prep", color: "border-l-orange-500", border: "border-l-4", badge: "bg-orange-500/10 text-orange-400 border-orange-500/20", hex: "#f97316" },
+  technique:        { label: "Technique", color: "border-l-purple-500", border: "border-l-4", badge: "bg-purple-500/10 text-purple-400 border-purple-500/20", hex: "#a855f7" },
 };
 
-const RATING_COLORS = (r: number, max: number) => {
-  const pct = r / max;
-  if (pct >= 0.8) return "text-green-400";
-  if (pct >= 0.5) return "text-yellow-400";
-  return "text-orange-400";
-};
+const RATING_COLORS = (r: number) => r >= 8 ? "text-green-400" : r >= 5 ? "text-yellow-400" : "text-orange-400";
+
+/* ─── Date utils ─────────────────────────────────────────────────────────── */
+
+const DAY_SHORT   = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function getMondayOfWeek(d: Date): Date {
+  const date = new Date(d);
+  const day  = date.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  date.setDate(date.getDate() + diff);
+  date.setHours(0, 0, 0, 0);
+  return date;
+}
+
+function addDaysToDate(d: Date, n: number): Date {
+  const date = new Date(d);
+  date.setDate(date.getDate() + n);
+  return date;
+}
+
+function toDateStr(d: Date): string {
+  return d.toISOString().split("T")[0];
+}
+
+function isToday(d: Date): boolean {
+  return toDateStr(d) === toDateStr(new Date());
+}
+
+/* ─── Main page ──────────────────────────────────────────────────────────── */
 
 export default function Sessions() {
   const { data: sessions, isLoading } = useGetSessions();
-  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [isAddOpen, setIsAddOpen]     = useState(false);
   const [editSession, setEditSession] = useState<Session | null>(null);
-  const [filterType, setFilterType] = useState<string>("all");
+  const [filterType, setFilterType]   = useState<string>("all");
+  const [view, setView]               = useState<"list" | "board">("list");
+  const [addForDate, setAddForDate]   = useState<string | null>(null);
 
   const filtered = sessions?.filter(s => filterType === "all" || s.sessionType === filterType) || [];
   const totalMinutes = sessions?.reduce((acc, s) => acc + s.durationMinutes, 0) || 0;
-  const totalHours = Math.round((totalMinutes / 60) * 10) / 10;
+  const totalHours   = Math.round((totalMinutes / 60) * 10) / 10;
+
+  const openAddForDate = (date: string) => {
+    setAddForDate(date);
+    setIsAddOpen(true);
+  };
 
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-3xl font-display font-black uppercase italic">Training Log</h1>
           <p className="text-muted-foreground text-sm">Track your progress and reflect on every session.</p>
         </div>
-        <Button onClick={() => setIsAddOpen(true)} className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white">
+        <Button onClick={() => { setAddForDate(null); setIsAddOpen(true); }} className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white">
           <Plus className="w-5 h-5 mr-2" /> Log Session
         </Button>
       </div>
 
+      {/* Stats */}
       {sessions && sessions.length > 0 && (
         <div className="grid grid-cols-3 gap-3">
           <div className="bg-card border border-border/50 rounded-2xl p-3 text-center">
             <div className="text-2xl font-display font-black text-blue-400">{sessions.length}</div>
-            <div className="text-[10px] font-bold uppercase text-muted-foreground mt-0.5">Total Sessions</div>
+            <div className="text-[10px] font-bold uppercase text-muted-foreground mt-0.5">Sessions</div>
           </div>
           <div className="bg-card border border-border/50 rounded-2xl p-3 text-center">
             <div className="text-2xl font-display font-black text-primary">{totalHours}h</div>
@@ -65,26 +105,49 @@ export default function Sessions() {
         </div>
       )}
 
-      <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
-        {[
-          { value: "all", label: "All" },
-          { value: "training", label: "Training" },
-          { value: "drilling", label: "Drilling" },
-          { value: "competition_prep", label: "Comp Prep" },
-          { value: "technique", label: "Technique" },
-        ].map(opt => (
+      {/* View + Filter row */}
+      <div className="flex items-center gap-3 flex-wrap">
+        {/* View toggle */}
+        <div className="flex gap-1 p-1 bg-secondary/50 rounded-xl shrink-0">
           <button
-            key={opt.value}
-            onClick={() => setFilterType(opt.value)}
-            className={`whitespace-nowrap px-4 py-2 rounded-full text-sm font-bold transition-all ${filterType === opt.value ? "bg-foreground text-background" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
+            onClick={() => setView("list")}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${view === "list" ? "bg-card text-foreground shadow" : "text-muted-foreground hover:text-foreground"}`}
           >
-            {opt.label}
+            <LayoutList className="w-3.5 h-3.5" /> List
           </button>
-        ))}
+          <button
+            onClick={() => setView("board")}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${view === "board" ? "bg-card text-foreground shadow" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            <KanbanIcon className="w-3.5 h-3.5" /> Board
+          </button>
+        </div>
+
+        {/* Type filter pills */}
+        <div className="flex gap-2 overflow-x-auto pb-0.5 no-scrollbar">
+          {[
+            { value: "all", label: "All" },
+            { value: "training", label: "Training" },
+            { value: "drilling", label: "Drilling" },
+            { value: "competition_prep", label: "Comp Prep" },
+            { value: "technique", label: "Technique" },
+          ].map(opt => (
+            <button
+              key={opt.value}
+              onClick={() => setFilterType(opt.value)}
+              className={`whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-bold transition-all ${filterType === opt.value ? "bg-foreground text-background" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
       </div>
 
+      {/* Content */}
       {isLoading ? (
         <div className="animate-pulse space-y-4">{[1, 2, 3].map(i => <div key={i} className="h-32 bg-card rounded-2xl" />)}</div>
+      ) : view === "board" ? (
+        <KanbanBoard sessions={filtered} onAddForDate={openAddForDate} />
       ) : (
         <div className="grid gap-4">
           <AnimatePresence>
@@ -101,11 +164,135 @@ export default function Sessions() {
         </div>
       )}
 
-      <SessionDialog open={isAddOpen} onOpenChange={setIsAddOpen} />
-      {editSession && <SessionDialog open={!!editSession} onOpenChange={() => setEditSession(null)} existing={editSession} />}
+      <SessionDialog
+        open={isAddOpen}
+        onOpenChange={v => { setIsAddOpen(v); if (!v) setAddForDate(null); }}
+        defaultDate={addForDate || undefined}
+      />
+      {editSession && (
+        <SessionDialog
+          open={!!editSession}
+          onOpenChange={() => setEditSession(null)}
+          existing={editSession}
+        />
+      )}
     </div>
   );
 }
+
+/* ─── Kanban Board ───────────────────────────────────────────────────────── */
+
+function KanbanBoard({ sessions, onAddForDate }: { sessions: Session[]; onAddForDate: (date: string) => void }) {
+  const [weekStart, setWeekStart] = useState(() => getMondayOfWeek(new Date()));
+
+  const days = Array.from({ length: 7 }, (_, i) => addDaysToDate(weekStart, i));
+
+  const prevWeek = () => setWeekStart(d => addDaysToDate(d, -7));
+  const nextWeek = () => setWeekStart(d => addDaysToDate(d, 7));
+  const goToday  = () => setWeekStart(getMondayOfWeek(new Date()));
+
+  const currentWeekStart = toDateStr(getMondayOfWeek(new Date()));
+  const viewWeekStart    = toDateStr(weekStart);
+  const isCurrentWeek    = currentWeekStart === viewWeekStart;
+
+  const weekLabel = `${DAY_SHORT[0]} ${days[0].getDate()} ${MONTH_NAMES[days[0].getMonth()]} – ${DAY_SHORT[6]} ${days[6].getDate()} ${MONTH_NAMES[days[6].getMonth()]}${days[0].getFullYear() !== new Date().getFullYear() ? ` ${days[0].getFullYear()}` : ""}`;
+
+  const totalWeekSessions = sessions.filter(s => {
+    const sd = new Date(s.date);
+    return sd >= weekStart && sd <= days[6];
+  });
+  const totalWeekMin = totalWeekSessions.reduce((sum, s) => sum + s.durationMinutes, 0);
+
+  return (
+    <div className="space-y-4">
+      {/* Week navigation */}
+      <div className="flex items-center justify-between gap-3 bg-card border border-border/50 rounded-2xl px-4 py-3">
+        <button onClick={prevWeek} className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-white/5 rounded-lg transition-colors">
+          <ChevronLeft className="w-4 h-4" />
+        </button>
+        <div className="text-center flex-1">
+          <p className="text-xs font-bold text-muted-foreground">{weekLabel}</p>
+          {totalWeekSessions.length > 0 && (
+            <p className="text-[10px] text-primary font-semibold mt-0.5">
+              {totalWeekSessions.length} session{totalWeekSessions.length !== 1 ? "s" : ""} · {Math.round(totalWeekMin / 60 * 10) / 10}h mat time
+            </p>
+          )}
+        </div>
+        <div className="flex items-center gap-1">
+          {!isCurrentWeek && (
+            <button onClick={goToday} className="px-2 py-1 text-[10px] font-bold text-primary bg-primary/10 rounded-lg hover:bg-primary/20 transition-colors">
+              Today
+            </button>
+          )}
+          <button onClick={nextWeek} className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-white/5 rounded-lg transition-colors">
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* Day columns — horizontal scroll on mobile */}
+      <div className="flex gap-3 overflow-x-auto pb-2 -mx-4 px-4 no-scrollbar">
+        {days.map((day, i) => {
+          const dateStr    = toDateStr(day);
+          const daySessions = sessions.filter(s => s.date === dateStr);
+          const today      = isToday(day);
+
+          return (
+            <div key={dateStr} className="flex-shrink-0 w-40">
+              {/* Day header */}
+              <div className={`text-center rounded-2xl py-2.5 px-2 mb-2 border transition-all ${today ? "bg-primary/15 border-primary/30" : "bg-secondary/30 border-border/30"}`}>
+                <div className={`text-[10px] font-black uppercase tracking-widest ${today ? "text-primary" : "text-muted-foreground"}`}>{DAY_SHORT[i]}</div>
+                <div className={`text-2xl font-display font-black leading-none mt-0.5 ${today ? "text-primary" : "text-foreground"}`}>{day.getDate()}</div>
+                {daySessions.length > 0 && (
+                  <div className={`text-[9px] font-bold mt-1 ${today ? "text-primary/80" : "text-muted-foreground"}`}>
+                    {daySessions.length} session{daySessions.length !== 1 ? "s" : ""}
+                  </div>
+                )}
+              </div>
+
+              {/* Session mini-cards */}
+              <div className="space-y-1.5 min-h-[60px]">
+                {daySessions.map(session => (
+                  <KanbanSessionCard key={session.id} session={session} />
+                ))}
+              </div>
+
+              {/* Add button */}
+              <button
+                onClick={() => onAddForDate(dateStr)}
+                className="mt-2 w-full py-2 text-[11px] font-bold text-muted-foreground/40 hover:text-muted-foreground border border-dashed border-border/20 hover:border-border/50 rounded-xl transition-all"
+              >
+                + add
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function KanbanSessionCard({ session }: { session: Session }) {
+  const meta = SESSION_TYPE_META[session.sessionType] || SESSION_TYPE_META.training;
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 4 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="rounded-xl p-2 bg-card border border-border/40 hover:border-border/70 transition-colors cursor-default"
+      style={{ borderLeftWidth: 3, borderLeftColor: meta.hex }}
+    >
+      <div className={`text-[9px] font-black uppercase tracking-wide mb-0.5 ${meta.badge.split(" ")[1]}`}>{meta.label}</div>
+      <div className="font-bold text-[11px] leading-tight line-clamp-2">{session.title}</div>
+      <div className="flex items-center gap-1.5 mt-1 text-[9px] text-muted-foreground font-semibold">
+        <span>{session.durationMinutes}min</span>
+        <span className="text-border">·</span>
+        <span className={RATING_COLORS(session.rating)}>{session.rating}/10</span>
+      </div>
+    </motion.div>
+  );
+}
+
+/* ─── Session Card (List view) ───────────────────────────────────────────── */
 
 function SessionCard({ session, onEdit }: { session: Session; onEdit: () => void }) {
   const deleteMutation = useDeleteSession();
@@ -128,8 +315,7 @@ function SessionCard({ session, onEdit }: { session: Session; onEdit: () => void
     }
   };
 
-  const ratingPct = Math.round((session.rating / 10) * 100);
-  const ratingColor = RATING_COLORS(session.rating, 10);
+  const ratingColor = RATING_COLORS(session.rating);
 
   return (
     <motion.div
@@ -175,7 +361,7 @@ function SessionCard({ session, onEdit }: { session: Session; onEdit: () => void
           <div className="h-2 bg-secondary/50 rounded-full overflow-hidden">
             <motion.div
               initial={{ width: 0 }}
-              animate={{ width: `${ratingPct}%` }}
+              animate={{ width: `${(session.rating / 10) * 100}%` }}
               transition={{ duration: 0.6, ease: "easeOut" }}
               className={`h-full rounded-full ${session.rating >= 8 ? "bg-green-400" : session.rating >= 5 ? "bg-yellow-400" : "bg-orange-400"}`}
             />
@@ -183,10 +369,7 @@ function SessionCard({ session, onEdit }: { session: Session; onEdit: () => void
         </div>
 
         {hasDetails && (
-          <button
-            onClick={() => setExpanded(!expanded)}
-            className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-          >
+          <button onClick={() => setExpanded(!expanded)} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors">
             {expanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
             {expanded ? "Hide details" : "Show details"}
           </button>
@@ -247,25 +430,22 @@ function SessionCard({ session, onEdit }: { session: Session; onEdit: () => void
   );
 }
 
+/* ─── Session Dialog ─────────────────────────────────────────────────────── */
+
 const EMPTY_SPARRING = {
-  enabled: false,
-  rounds: 5,
-  minutesPerRound: 5,
-  enduranceRating: 3,
-  roundsRating: 3,
-  wentWell: "",
-  needsWork: "",
+  enabled: false, rounds: 5, minutesPerRound: 5, enduranceRating: 3, roundsRating: 3, wentWell: "", needsWork: "",
 };
 
-function SessionDialog({ open, onOpenChange, existing }: {
+function SessionDialog({ open, onOpenChange, existing, defaultDate }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   existing?: Session;
+  defaultDate?: string;
 }) {
   const { data: allSparring } = useGetSparringSessions();
   const [formData, setFormData] = useState({
     title: existing?.title || "",
-    date: existing?.date || new Date().toISOString().split('T')[0],
+    date: existing?.date || defaultDate || new Date().toISOString().split('T')[0],
     durationMinutes: existing?.durationMinutes || 90,
     rating: existing?.rating || 7,
     sessionType: (existing?.sessionType || "training") as any,
@@ -275,53 +455,41 @@ function SessionDialog({ open, onOpenChange, existing }: {
   });
 
   const currentlyLinked = allSparring?.filter(s => s.sessionId === existing?.id) || [];
-  const [selectedSparringIds, setSelectedSparringIds] = useState<Set<number>>(
-    new Set(currentlyLinked.map(s => s.id))
-  );
-  const [showSparringPicker, setShowSparringPicker] = useState(currentlyLinked.length > 0);
-  const [inlineSparring, setInlineSparring] = useState(EMPTY_SPARRING);
-  const [showCreateSparring, setShowCreateSparring] = useState(false);
+  const [selectedSparringIds, setSelectedSparringIds] = useState<Set<number>>(new Set(currentlyLinked.map(s => s.id)));
+  const [showSparringPicker, setShowSparringPicker]   = useState(currentlyLinked.length > 0);
+  const [inlineSparring, setInlineSparring]           = useState(EMPTY_SPARRING);
+  const [showCreateSparring, setShowCreateSparring]   = useState(false);
 
-  const createMutation = useCreateSession();
-  const updateMutation = useUpdateSession();
+  const createMutation       = useCreateSession();
+  const updateMutation       = useUpdateSession();
   const createSparringMutation = useCreateSparringSession();
   const updateSparringMutation = useUpdateSparringSession();
-  const queryClient = useQueryClient();
+  const queryClient          = useQueryClient();
 
   const sameDateSparring = allSparring?.filter(s => s.date === formData.date && (!s.sessionId || s.sessionId === existing?.id)) || [];
-  const otherSparring = allSparring?.filter(s => s.date !== formData.date && (!s.sessionId || s.sessionId === existing?.id)) || [];
 
   const toggleSparring = (id: number) => {
     setSelectedSparringIds(prev => {
       const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
+      next.has(id) ? next.delete(id) : next.add(id);
       return next;
     });
   };
 
   const linkSparring = async (sessionId: number) => {
-    const prevLinkedIds = new Set(currentlyLinked.map(s => s.id));
+    const prevLinkedIds  = new Set(currentlyLinked.map(s => s.id));
     const allSparringData = allSparring || [];
-    const toLink = allSparringData.filter(s => selectedSparringIds.has(s.id));
+    const toLink   = allSparringData.filter(s => selectedSparringIds.has(s.id));
     const toUnlink = allSparringData.filter(s => prevLinkedIds.has(s.id) && !selectedSparringIds.has(s.id));
-
     await Promise.all([
-      ...toLink.map(s => updateSparringMutation.mutateAsync({
-        id: s.id,
-        data: { date: s.date, rounds: s.rounds, roundDurationSeconds: s.roundDurationSeconds, enduranceRating: s.enduranceRating, roundsRating: s.roundsRating, sessionId, wentWell: s.wentWell || null, needsWork: s.needsWork || null, notes: s.notes || null }
-      })),
-      ...toUnlink.map(s => updateSparringMutation.mutateAsync({
-        id: s.id,
-        data: { date: s.date, rounds: s.rounds, roundDurationSeconds: s.roundDurationSeconds, enduranceRating: s.enduranceRating, roundsRating: s.roundsRating, sessionId: null, wentWell: s.wentWell || null, needsWork: s.needsWork || null, notes: s.notes || null }
-      })),
+      ...toLink.map(s => updateSparringMutation.mutateAsync({ id: s.id, data: { date: s.date, rounds: s.rounds, roundDurationSeconds: s.roundDurationSeconds, enduranceRating: s.enduranceRating, roundsRating: s.roundsRating, sessionId, wentWell: s.wentWell || null, needsWork: s.needsWork || null, notes: s.notes || null } })),
+      ...toUnlink.map(s => updateSparringMutation.mutateAsync({ id: s.id, data: { date: s.date, rounds: s.rounds, roundDurationSeconds: s.roundDurationSeconds, enduranceRating: s.enduranceRating, roundsRating: s.roundsRating, sessionId: null, wentWell: s.wentWell || null, needsWork: s.needsWork || null, notes: s.notes || null } })),
     ]);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     let sessionId: number;
-
     if (existing) {
       const updated = await updateMutation.mutateAsync({ id: existing.id, data: formData });
       sessionId = updated.id;
@@ -329,25 +497,19 @@ function SessionDialog({ open, onOpenChange, existing }: {
       const created = await createMutation.mutateAsync({ data: formData });
       sessionId = created.id;
     }
-
     await linkSparring(sessionId);
-
     if (showCreateSparring && inlineSparring.rounds > 0) {
       await createSparringMutation.mutateAsync({
         data: {
-          date: formData.date,
-          rounds: inlineSparring.rounds,
+          date: formData.date, rounds: inlineSparring.rounds,
           roundDurationSeconds: inlineSparring.minutesPerRound * 60,
           enduranceRating: inlineSparring.enduranceRating,
           roundsRating: inlineSparring.roundsRating,
           sessionId,
-          wentWell: inlineSparring.wentWell || null,
-          needsWork: inlineSparring.needsWork || null,
-          notes: null,
+          wentWell: inlineSparring.wentWell || null, needsWork: inlineSparring.needsWork || null, notes: null,
         }
       });
     }
-
     queryClient.invalidateQueries({ queryKey: ["/api/sparring"] });
     queryClient.invalidateQueries({ queryKey: ["/api/sessions"] });
     queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
@@ -379,24 +541,16 @@ function SessionDialog({ open, onOpenChange, existing }: {
           </div>
           <div>
             <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Session Type</label>
-            <Select
-              value={formData.sessionType}
-              onChange={v => setFormData({ ...formData, sessionType: v as any })}
-              options={[
-                { label: '🔵 Training', value: 'training' },
-                { label: '🟣 Drilling', value: 'drilling' },
-                { label: '🟠 Comp Prep', value: 'competition_prep' },
-                { label: '🟣 Technique', value: 'technique' },
-              ]}
-            />
+            <Select value={formData.sessionType} onChange={v => setFormData({ ...formData, sessionType: v as any })} options={[
+              { label: '🔵 Training', value: 'training' },
+              { label: '🟣 Drilling', value: 'drilling' },
+              { label: '🟠 Comp Prep', value: 'competition_prep' },
+              { label: '🟣 Technique', value: 'technique' },
+            ]} />
           </div>
           <div>
-            <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Session Rating (1–10)</label>
-            <Select
-              value={formData.rating.toString()}
-              onChange={v => setFormData({ ...formData, rating: parseInt(v) })}
-              options={Array.from({ length: 10 }, (_, i) => ({ label: `${i + 1}/10`, value: String(i + 1) }))}
-            />
+            <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Rating (1–10)</label>
+            <Select value={formData.rating.toString()} onChange={v => setFormData({ ...formData, rating: parseInt(v) })} options={Array.from({ length: 10 }, (_, i) => ({ label: `${i + 1}/10`, value: String(i + 1) }))} />
           </div>
         </div>
 
@@ -413,13 +567,10 @@ function SessionDialog({ open, onOpenChange, existing }: {
           <Textarea value={formData.notes} onChange={e => setFormData({ ...formData, notes: e.target.value })} placeholder="Additional notes, techniques drilled, partner observations..." />
         </div>
 
-        {/* CREATE new sparring inline */}
+        {/* Inline sparring */}
         <div className="border border-green-500/20 rounded-xl overflow-hidden">
-          <button
-            type="button"
-            onClick={() => setShowCreateSparring(!showCreateSparring)}
-            className="w-full flex items-center justify-between p-3 bg-green-500/5 hover:bg-green-500/10 transition-colors"
-          >
+          <button type="button" onClick={() => setShowCreateSparring(!showCreateSparring)}
+            className="w-full flex items-center justify-between p-3 bg-green-500/5 hover:bg-green-500/10 transition-colors">
             <div className="flex items-center gap-2 text-green-400 font-bold text-sm">
               <Swords className="w-4 h-4" />
               {showCreateSparring ? "Creating sparring session" : "Log sparring in this session"}
@@ -427,20 +578,17 @@ function SessionDialog({ open, onOpenChange, existing }: {
             </div>
             {showCreateSparring ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
           </button>
-
           {showCreateSparring && (
             <div className="p-3 space-y-3 border-t border-green-500/15">
               <p className="text-xs text-green-400/70">A sparring log will be created and auto-linked to this session.</p>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-[10px] font-bold text-muted-foreground uppercase mb-1 block">Rounds</label>
-                  <Input type="number" min="1" value={inlineSparring.rounds}
-                    onChange={e => setInlineSparring({ ...inlineSparring, rounds: parseInt(e.target.value) || 1 })} />
+                  <Input type="number" min="1" value={inlineSparring.rounds} onChange={e => setInlineSparring({ ...inlineSparring, rounds: parseInt(e.target.value) || 1 })} />
                 </div>
                 <div>
                   <label className="text-[10px] font-bold text-muted-foreground uppercase mb-1 block">Min per Round</label>
-                  <Input type="number" min="1" value={inlineSparring.minutesPerRound}
-                    onChange={e => setInlineSparring({ ...inlineSparring, minutesPerRound: parseInt(e.target.value) || 1 })} />
+                  <Input type="number" min="1" value={inlineSparring.minutesPerRound} onChange={e => setInlineSparring({ ...inlineSparring, minutesPerRound: parseInt(e.target.value) || 1 })} />
                 </div>
               </div>
               <div className="space-y-3">
@@ -449,9 +597,7 @@ function SessionDialog({ open, onOpenChange, existing }: {
                     <label className="text-[10px] font-bold text-muted-foreground uppercase">Endurance (1–5)</label>
                     <span className="text-xs font-black text-green-400">{inlineSparring.enduranceRating}/5</span>
                   </div>
-                  <input type="range" min="1" max="5" value={inlineSparring.enduranceRating}
-                    onChange={e => setInlineSparring({ ...inlineSparring, enduranceRating: parseInt(e.target.value) })}
-                    className="w-full accent-green-500" />
+                  <input type="range" min="1" max="5" value={inlineSparring.enduranceRating} onChange={e => setInlineSparring({ ...inlineSparring, enduranceRating: parseInt(e.target.value) })} className="w-full accent-green-500" />
                   <div className="flex justify-between text-[10px] text-muted-foreground"><span>Gassed</span><span>Iron lungs</span></div>
                 </div>
                 <div>
@@ -459,96 +605,41 @@ function SessionDialog({ open, onOpenChange, existing }: {
                     <label className="text-[10px] font-bold text-muted-foreground uppercase">Performance (1–5)</label>
                     <span className="text-xs font-black text-blue-400">{inlineSparring.roundsRating}/5</span>
                   </div>
-                  <input type="range" min="1" max="5" value={inlineSparring.roundsRating}
-                    onChange={e => setInlineSparring({ ...inlineSparring, roundsRating: parseInt(e.target.value) })}
-                    className="w-full accent-blue-500" />
+                  <input type="range" min="1" max="5" value={inlineSparring.roundsRating} onChange={e => setInlineSparring({ ...inlineSparring, roundsRating: parseInt(e.target.value) })} className="w-full accent-blue-500" />
                   <div className="flex justify-between text-[10px] text-muted-foreground"><span>Rough</span><span>Dominant</span></div>
                 </div>
               </div>
-              <div>
-                <label className="text-[10px] font-bold text-muted-foreground uppercase mb-1 block">What worked?</label>
-                <Textarea value={inlineSparring.wentWell} onChange={e => setInlineSparring({ ...inlineSparring, wentWell: e.target.value })} placeholder="Shots were sharp..." />
-              </div>
-              <div>
-                <label className="text-[10px] font-bold text-muted-foreground uppercase mb-1 block">What got exposed?</label>
-                <Textarea value={inlineSparring.needsWork} onChange={e => setInlineSparring({ ...inlineSparring, needsWork: e.target.value })} placeholder="Got caught on..." />
-              </div>
             </div>
           )}
         </div>
 
-        {/* LINK existing sparring */}
-        <div className="border border-border/40 rounded-xl overflow-hidden">
-          <button
-            type="button"
-            onClick={() => setShowSparringPicker(!showSparringPicker)}
-            className="w-full flex items-center justify-between p-3 bg-secondary/30 hover:bg-secondary/50 transition-colors"
-          >
-            <div className="flex items-center gap-2 text-muted-foreground font-bold text-sm">
-              <Link2 className="w-4 h-4" />
-              Link existing sparring sessions
-              {selectedSparringIds.size > 0 && (
-                <span className="bg-green-500/20 text-green-400 text-xs px-2 py-0.5 rounded-full font-bold">
-                  {selectedSparringIds.size} selected
-                </span>
-              )}
-            </div>
-            {showSparringPicker ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
-          </button>
-
-          {showSparringPicker && (
-            <div className="p-3 space-y-2 max-h-44 overflow-y-auto border-t border-border/30">
-              {(!allSparring || allSparring.length === 0) && (
-                <p className="text-sm text-muted-foreground text-center py-2">No sparring sessions logged yet.</p>
-              )}
-              {sameDateSparring.length > 0 && (
-                <div>
-                  <p className="text-[10px] font-bold text-green-400 uppercase mb-1.5">Same Date (Suggested)</p>
-                  <div className="space-y-1.5">
-                    {sameDateSparring.map(s => (
-                      <SparringPickerRow key={s.id} sparring={s} selected={selectedSparringIds.has(s.id)} onToggle={() => toggleSparring(s.id)} />
-                    ))}
-                  </div>
-                </div>
-              )}
-              {otherSparring.length > 0 && (
-                <div>
-                  {sameDateSparring.length > 0 && <p className="text-[10px] font-bold text-muted-foreground uppercase mb-1.5 mt-2">Other Dates</p>}
-                  <div className="space-y-1.5">
-                    {otherSparring.map(s => (
-                      <SparringPickerRow key={s.id} sparring={s} selected={selectedSparringIds.has(s.id)} onToggle={() => toggleSparring(s.id)} />
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+        {/* Link existing sparring */}
+        {sameDateSparring.length > 0 && (
+          <div className="border border-border/40 rounded-xl overflow-hidden">
+            <button type="button" onClick={() => setShowSparringPicker(!showSparringPicker)}
+              className="w-full flex items-center justify-between p-3 bg-secondary/30 hover:bg-secondary/50 transition-colors">
+              <span className="text-sm font-bold flex items-center gap-2">
+                <Swords className="w-4 h-4 text-muted-foreground" /> Link existing sparring from same day
+              </span>
+              {showSparringPicker ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
+            </button>
+            {showSparringPicker && (
+              <div className="p-3 space-y-2 border-t border-border/30">
+                {sameDateSparring.map(s => (
+                  <label key={s.id} className="flex items-center gap-3 cursor-pointer hover:bg-white/3 rounded-lg p-2 transition-colors">
+                    <input type="checkbox" checked={selectedSparringIds.has(s.id)} onChange={() => toggleSparring(s.id)} className="accent-primary rounded w-4 h-4" />
+                    <span className="text-sm">{s.rounds} rounds × {s.roundDurationSeconds / 60}min</span>
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white" disabled={isPending}>
           {isPending ? "Saving..." : existing ? "Save Changes" : "Log Session"}
         </Button>
       </form>
     </Dialog>
-  );
-}
-
-function SparringPickerRow({ sparring, selected, onToggle }: { sparring: SparringSession; selected: boolean; onToggle: () => void }) {
-  const totalMin = Math.round(sparring.rounds * sparring.roundDurationSeconds / 60);
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      className={`w-full flex items-center gap-3 p-2.5 rounded-lg border transition-all text-left ${selected ? "bg-green-500/10 border-green-500/30 text-foreground" : "bg-secondary/30 border-border/50 text-muted-foreground hover:border-green-500/20 hover:text-foreground"}`}
-    >
-      <div className={`w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 transition-all ${selected ? "bg-green-500 border-green-500" : "border-border/50"}`}>
-        {selected && <span className="text-white text-[10px] font-black">✓</span>}
-      </div>
-      <div className="flex-1 min-w-0">
-        <span className="text-sm font-bold">{sparring.rounds} rounds × {sparring.roundDurationSeconds / 60}min</span>
-        <span className="text-xs text-muted-foreground ml-2">({totalMin}min total)</span>
-      </div>
-      <div className="text-xs text-muted-foreground shrink-0">{formatDate(sparring.date)}</div>
-    </button>
   );
 }

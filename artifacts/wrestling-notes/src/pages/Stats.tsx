@@ -1,31 +1,91 @@
-import { useGetStats, useGetTechniques, useGetSessions } from "@workspace/api-client-react";
-import { Activity, Clock, Trophy, Swords, Target, TrendingUp, TrendingDown, Flame, Medal, BarChart3, Users } from "lucide-react";
+import { useState } from "react";
+import {
+  useGetStats, useGetTechniques, useGetSessions, useGetSparringSessions, useGetStrengthConditioningSessions,
+} from "@workspace/api-client-react";
+import {
+  Activity, Trophy, Swords, Target, TrendingUp, TrendingDown, Flame,
+  Medal, BarChart3, Users, ChevronLeft, ChevronRight, Calendar,
+} from "lucide-react";
 import { motion } from "framer-motion";
 
-export default function Stats() {
-  const { data: stats } = useGetStats();
-  const { data: techniques } = useGetTechniques();
-  const { data: sessions } = useGetSessions();
+/* ─── Date helpers ───────────────────────────────────────────────────────── */
 
-  // Technique leaderboard
+const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const MONTH_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+function getMondayOfWeek(d: Date): Date {
+  const date = new Date(d);
+  const day  = date.getDay();
+  date.setDate(date.getDate() + (day === 0 ? -6 : 1 - day));
+  date.setHours(0, 0, 0, 0);
+  return date;
+}
+
+function addDays(d: Date, n: number): Date {
+  const date = new Date(d);
+  date.setDate(date.getDate() + n);
+  return date;
+}
+
+function toDateStr(d: Date): string {
+  return d.toISOString().split("T")[0];
+}
+
+/** Returns all ISO weeks that overlap the given month */
+function getWeeksInMonth(year: number, month: number): { start: Date; end: Date; label: string }[] {
+  const firstDay = new Date(year, month, 1);
+  const lastDay  = new Date(year, month + 1, 0);
+  const weeks: { start: Date; end: Date; label: string }[] = [];
+
+  let weekStart = getMondayOfWeek(firstDay);
+  let i = 1;
+  while (weekStart <= lastDay) {
+    const weekEnd = addDays(weekStart, 6);
+    const clampedStart = weekStart < firstDay ? firstDay : weekStart;
+    const clampedEnd   = weekEnd   > lastDay  ? lastDay  : weekEnd;
+    weeks.push({
+      start: clampedStart,
+      end:   clampedEnd,
+      label: `${clampedStart.getDate()} – ${clampedEnd.getDate()} ${MONTH_SHORT[month]}`,
+    });
+    weekStart = addDays(weekStart, 7);
+    i++;
+  }
+  return weeks;
+}
+
+function dateInRange(dateStr: string, start: Date, end: Date): boolean {
+  const d = new Date(dateStr);
+  d.setHours(0, 0, 0, 0);
+  return d >= start && d <= end;
+}
+
+/* ─── Main page ──────────────────────────────────────────────────────────── */
+
+export default function Stats() {
+  const { data: stats }      = useGetStats();
+  const { data: techniques } = useGetTechniques();
+  const { data: sessions }   = useGetSessions();
+  const { data: sparring }   = useGetSparringSessions();
+  const { data: sc }         = useGetStrengthConditioningSessions();
+
   const rankedTechs = [...(techniques || [])]
     .filter(t => t.successRate !== null)
     .sort((a, b) => (b.successRate || 0) - (a.successRate || 0));
 
-  const topMove = rankedTechs[0];
-  const worstMove = rankedTechs[rankedTechs.length - 1];
-  const mostAttempted = [...(techniques || [])].sort((a, b) => (b.repsInSparring || 0) - (a.repsInSparring || 0))[0];
+  const topMove         = rankedTechs[0];
+  const worstMove       = rankedTechs[rankedTechs.length - 1];
+  const mostAttempted   = [...(techniques || [])].sort((a, b) => (b.repsInSparring || 0) - (a.repsInSparring || 0))[0];
 
   const winRate = (stats?.totalCompetitionMatches || 0) > 0
     ? Math.round(((stats?.totalWins || 0) / (stats?.totalCompetitionMatches || 1)) * 100)
     : null;
 
-  // Monthly session breakdown for heatmap
   const monthlyData = (() => {
     if (!sessions) return [];
     const counts: Record<string, number> = {};
     for (const s of sessions) {
-      const key = s.date.substring(0, 7); // yyyy-MM
+      const key = s.date.substring(0, 7);
       counts[key] = (counts[key] || 0) + 1;
     }
     const now = new Date();
@@ -49,7 +109,6 @@ export default function Stats() {
         <p className="text-muted-foreground text-sm">Your long-term performance at a glance.</p>
       </div>
 
-      {/* Streak highlight */}
       {(stats?.currentStreak || 0) > 0 && (
         <motion.div
           initial={{ opacity: 0, y: 10 }}
@@ -102,7 +161,6 @@ export default function Stats() {
           </div>
         </div>
 
-        {/* Session progress toward annual target */}
         {stats?.weeklySessionsTarget && (
           <div className="bg-card border border-border/50 rounded-2xl p-4 mt-3">
             <div className="flex justify-between mb-2">
@@ -119,7 +177,6 @@ export default function Stats() {
           </div>
         )}
 
-        {/* 1-2-1 sessions */}
         {(stats?.oneOnOneCount || 0) > 0 && (
           <div className="flex items-center gap-4 bg-purple-400/10 border border-purple-400/20 rounded-2xl p-4 mt-3">
             <Users className="w-8 h-8 text-purple-400 shrink-0" />
@@ -129,6 +186,11 @@ export default function Stats() {
             </div>
           </div>
         )}
+      </Section>
+
+      {/* ─── MONTHLY VOLUME ─── */}
+      <Section title="Monthly Volume" icon={Calendar} color="text-blue-400">
+        <MonthlyVolumeTracker sessions={sessions || []} sparring={sparring || []} sc={sc || []} />
       </Section>
 
       {/* ─── COMPETITION ─── */}
@@ -196,7 +258,6 @@ export default function Stats() {
               )}
             </div>
 
-            {/* Full leaderboard */}
             {rankedTechs.length > 0 && (
               <div className="bg-card border border-border/50 rounded-2xl p-4">
                 <h3 className="text-sm font-bold uppercase text-muted-foreground mb-3 flex items-center gap-2"><Medal className="w-4 h-4" /> Shot Success Leaderboard</h3>
@@ -232,6 +293,185 @@ export default function Stats() {
     </div>
   );
 }
+
+/* ─── Monthly Volume Tracker ─────────────────────────────────────────────── */
+
+function MonthlyVolumeTracker({
+  sessions, sparring, sc,
+}: {
+  sessions: any[];
+  sparring: any[];
+  sc: any[];
+}) {
+  const [viewDate, setViewDate] = useState(() => new Date());
+
+  const year  = viewDate.getFullYear();
+  const month = viewDate.getMonth();
+
+  const prevMonth = () => setViewDate(d => new Date(d.getFullYear(), d.getMonth() - 1, 1));
+  const nextMonth = () => setViewDate(d => new Date(d.getFullYear(), d.getMonth() + 1, 1));
+
+  const isCurrentMonth = year === new Date().getFullYear() && month === new Date().getMonth();
+
+  const weeks = getWeeksInMonth(year, month);
+
+  // Monthly totals
+  const monthSessions = sessions.filter(s => {
+    const d = new Date(s.date);
+    return d.getFullYear() === year && d.getMonth() === month;
+  });
+  const monthSparring = sparring.filter(s => {
+    const d = new Date(s.date);
+    return d.getFullYear() === year && d.getMonth() === month;
+  });
+  const monthSC = sc.filter(s => {
+    const d = new Date(s.date);
+    return d.getFullYear() === year && d.getMonth() === month;
+  });
+
+  const totalSessions = monthSessions.length;
+  const totalMatMin   = monthSessions.reduce((sum, s) => sum + (s.durationMinutes || 0), 0);
+  const totalRounds   = monthSparring.reduce((sum, s) => sum + (s.rounds || 0), 0);
+  const totalSCCount  = monthSC.length;
+
+  // Max values for bar scaling
+  const maxWeekSessions = Math.max(...weeks.map(w => sessions.filter(s => dateInRange(s.date, w.start, w.end)).length), 1);
+  const maxWeekMatMin   = Math.max(...weeks.map(w => sessions.filter(s => dateInRange(s.date, w.start, w.end)).reduce((sum, s) => sum + s.durationMinutes, 0)), 1);
+  const maxWeekRounds   = Math.max(...weeks.map(w => sparring.filter(s => dateInRange(s.date, w.start, w.end)).reduce((sum, s) => sum + s.rounds, 0)), 1);
+  const maxWeekSC       = Math.max(...weeks.map(w => sc.filter(s => dateInRange(s.date, w.start, w.end)).length), 1);
+
+  const hasData = totalSessions > 0 || totalRounds > 0 || totalSCCount > 0;
+
+  return (
+    <div className="bg-card border border-border/50 rounded-2xl overflow-hidden">
+      {/* Month nav */}
+      <div className="flex items-center justify-between px-5 py-4 border-b border-border/30">
+        <button onClick={prevMonth} className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-white/5 rounded-lg transition-colors">
+          <ChevronLeft className="w-4 h-4" />
+        </button>
+        <div className="text-center">
+          <h3 className="font-display font-bold text-base">{MONTH_NAMES[month]} {year}</h3>
+          {hasData && (
+            <p className="text-[10px] text-muted-foreground mt-0.5">
+              {totalSessions} sessions · {Math.round(totalMatMin / 60 * 10) / 10}h mat time
+            </p>
+          )}
+        </div>
+        <button
+          onClick={nextMonth}
+          className={`p-1.5 text-muted-foreground hover:text-foreground hover:bg-white/5 rounded-lg transition-colors ${isCurrentMonth ? "opacity-30 cursor-not-allowed" : ""}`}
+          disabled={isCurrentMonth}
+        >
+          <ChevronRight className="w-4 h-4" />
+        </button>
+      </div>
+
+      {!hasData ? (
+        <div className="text-center py-10 text-muted-foreground">
+          <Calendar className="w-10 h-10 mx-auto mb-3 opacity-20" />
+          <p className="text-sm">No training data for {MONTH_SHORT[month]} {year}.</p>
+        </div>
+      ) : (
+        <>
+          {/* Column headers */}
+          <div className="grid grid-cols-[auto_1fr_1fr_1fr_1fr] gap-0 px-4 py-2 border-b border-border/20 bg-secondary/20">
+            <div className="w-24 text-[9px] font-black uppercase text-muted-foreground/60">Week</div>
+            <div className="text-[9px] font-black uppercase text-primary/70 text-center">Sessions</div>
+            <div className="text-[9px] font-black uppercase text-blue-400/70 text-center">Mat Time</div>
+            <div className="text-[9px] font-black uppercase text-green-400/70 text-center">Sparring</div>
+            <div className="text-[9px] font-black uppercase text-yellow-400/70 text-center">S&C</div>
+          </div>
+
+          {/* Week rows */}
+          <div className="divide-y divide-border/20">
+            {weeks.map((week, i) => {
+              const weekSessions = sessions.filter(s => dateInRange(s.date, week.start, week.end));
+              const weekMatMin   = weekSessions.reduce((sum, s) => sum + s.durationMinutes, 0);
+              const weekSparring = sparring.filter(s => dateInRange(s.date, week.start, week.end));
+              const weekRounds   = weekSparring.reduce((sum, s) => sum + s.rounds, 0);
+              const weekSC       = sc.filter(s => dateInRange(s.date, week.start, week.end));
+
+              const sessionPct = Math.round((weekSessions.length / maxWeekSessions) * 100);
+              const matPct     = Math.round((weekMatMin / maxWeekMatMin) * 100);
+              const roundPct   = Math.round((weekRounds  / maxWeekRounds) * 100);
+              const scPct      = Math.round((weekSC.length / maxWeekSC) * 100);
+
+              const isEmpty = weekSessions.length === 0 && weekRounds === 0 && weekSC.length === 0;
+
+              return (
+                <div key={i} className={`grid grid-cols-[auto_1fr_1fr_1fr_1fr] gap-0 px-4 py-3 items-center ${isEmpty ? "opacity-40" : ""}`}>
+                  {/* Week label */}
+                  <div className="w-24 shrink-0">
+                    <div className="text-[10px] font-bold text-muted-foreground leading-tight">{week.label}</div>
+                  </div>
+
+                  {/* Sessions */}
+                  <VolumeCell value={weekSessions.length} unit="" pct={sessionPct} color="bg-primary" textColor="text-primary" />
+
+                  {/* Mat Time */}
+                  <VolumeCell value={weekMatMin >= 60 ? `${Math.round(weekMatMin / 60 * 10) / 10}h` : weekMatMin > 0 ? `${weekMatMin}m` : "—"} unit="" pct={matPct} color="bg-blue-400" textColor="text-blue-400" />
+
+                  {/* Sparring rounds */}
+                  <VolumeCell value={weekRounds > 0 ? weekRounds : "—"} unit="" pct={roundPct} color="bg-green-400" textColor="text-green-400" />
+
+                  {/* S&C sessions */}
+                  <VolumeCell value={weekSC.length > 0 ? weekSC.length : "—"} unit="" pct={scPct} color="bg-yellow-400" textColor="text-yellow-400" />
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Monthly totals row */}
+          <div className="grid grid-cols-[auto_1fr_1fr_1fr_1fr] gap-0 px-4 py-3 border-t border-border/50 bg-secondary/20">
+            <div className="w-24 shrink-0">
+              <div className="text-[10px] font-black uppercase text-foreground">Total</div>
+            </div>
+            <div className="text-center">
+              <div className="text-lg font-display font-black text-primary leading-none">{totalSessions}</div>
+              <div className="text-[8px] text-muted-foreground uppercase font-bold mt-0.5">sessions</div>
+            </div>
+            <div className="text-center">
+              <div className="text-lg font-display font-black text-blue-400 leading-none">
+                {totalMatMin >= 60 ? `${Math.round(totalMatMin / 60 * 10) / 10}h` : `${totalMatMin}m`}
+              </div>
+              <div className="text-[8px] text-muted-foreground uppercase font-bold mt-0.5">mat time</div>
+            </div>
+            <div className="text-center">
+              <div className="text-lg font-display font-black text-green-400 leading-none">{totalRounds}</div>
+              <div className="text-[8px] text-muted-foreground uppercase font-bold mt-0.5">rounds</div>
+            </div>
+            <div className="text-center">
+              <div className="text-lg font-display font-black text-yellow-400 leading-none">{totalSCCount}</div>
+              <div className="text-[8px] text-muted-foreground uppercase font-bold mt-0.5">S&C</div>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function VolumeCell({ value, pct, color, textColor }: { value: any; unit: string; pct: number; color: string; textColor: string }) {
+  return (
+    <div className="flex flex-col items-center gap-1.5 px-1">
+      <span className={`text-sm font-display font-black leading-none ${value === "—" ? "text-muted-foreground/30" : textColor}`}>{value}</span>
+      {pct > 0 && value !== "—" ? (
+        <div className="w-full h-1.5 bg-secondary/40 rounded-full overflow-hidden">
+          <motion.div
+            initial={{ width: 0 }}
+            animate={{ width: `${pct}%` }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+            className={`h-full rounded-full ${color}`}
+          />
+        </div>
+      ) : (
+        <div className="w-full h-1.5 bg-secondary/20 rounded-full" />
+      )}
+    </div>
+  );
+}
+
+/* ─── Shared components ──────────────────────────────────────────────────── */
 
 function Section({ title, icon: Icon, color, children }: { title: string; icon: any; color: string; children: React.ReactNode }) {
   return (
