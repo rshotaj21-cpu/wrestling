@@ -96,7 +96,7 @@ ${hasPrs ? `\nKnown 1RM Personal Records:\n${prLines}\n\nCalculate all working l
 Choose the ${daysPerWeek} best training days spread through the week. Set all other days to inactive (active: false, focus: "", workout: ""). Ensure logical periodisation across all ${durationWeeks} weeks.`;
 
     const response = await openai.chat.completions.create({
-      model: "gpt-5.2",
+      model: "gpt-4o-mini",
       max_completion_tokens: 4000,
       messages: [
         { role: "system", content: systemPrompt },
